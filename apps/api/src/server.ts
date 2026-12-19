@@ -1,4 +1,11 @@
-import { buildApp } from "./app.js";
+import { existsSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+
+const rootEnv = fileURLToPath(new URL("../../../.env", import.meta.url));
+if (existsSync(rootEnv)) process.loadEnvFile(rootEnv);
+
+// Import dinámico: Prisma tiene que ver DATABASE_URL ya cargada.
+const { buildApp } = await import("./app.js");
 
 const port = Number(process.env.API_PORT ?? 3001);
 

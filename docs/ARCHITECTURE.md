@@ -31,7 +31,20 @@ Usuario → Web → API (autorización/permisos) → job → worker → servicio
 - Tests: Vitest
 - Tooling: pnpm workspaces, Docker Compose
 
-Pendiente cuando haga falta: BullMQ/Redis, worker Playwright, Zod en endpoints.
+- Validación de entrada: Zod en endpoints
+- Auth: sesiones en servidor (`@fastify/cookie`), `@fastify/rate-limit` en login
+
+Pendiente cuando haga falta: BullMQ/Redis, worker Playwright.
+
+## API — endpoints actuales
+
+| Método | Ruta | Acceso |
+|---|---|---|
+| GET | `/health` | Público |
+| POST | `/auth/login` | Público (con límite de intentos) |
+| POST | `/auth/logout` | Público (idempotente) |
+| GET | `/auth/me` | Sesión válida |
+| GET | `/organization/members` | `ORG_ADMIN` del estudio de la sesión |
 
 ## No hacer
 - No ejecutar sesiones largas de navegador dentro de una petición HTTP.

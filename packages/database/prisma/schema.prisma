@@ -65,6 +65,9 @@ model Session {
   tokenHash    String     @unique @map("token_hash")
   membershipId String     @map("membership_id")
   createdAt    DateTime   @default(now()) @map("created_at")
+  /// Última actividad. Se usa para el cierre por inactividad; se actualiza como mucho una vez por minuto.
+  lastSeenAt   DateTime   @default(now()) @map("last_seen_at")
+  /// Vencimiento absoluto: ni con actividad continua la sesión dura más que esto.
   expiresAt    DateTime   @map("expires_at")
   revokedAt    DateTime?  @map("revoked_at")
   membership   Membership @relation(fields: [membershipId], references: [id], onDelete: Cascade)

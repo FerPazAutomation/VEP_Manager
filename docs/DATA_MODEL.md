@@ -7,7 +7,7 @@ Lista de entidades previstas (manual previo + discovery).
 | `organizations` | Estudios contables (tenant) | Prisma |
 | `users` | Personas que inician sesión en el SaaS (email único, `password_hash` scrypt) | Prisma |
 | `memberships` | Usuario ↔ organización ↔ rol (`ORG_ADMIN` / `ACCOUNTANT`), única por par | Prisma |
-| `sessions` | Sesión del SaaS colgada de una membresía; guarda solo el hash del token | Prisma |
+| `sessions` | Sesión del SaaS colgada de una membresía; guarda solo el hash del token, vencimiento absoluto y última actividad | Prisma |
 | `clients` | Contribuyentes del estudio | Pendiente |
 | `client_authorizations` | Mecanismo autorizado para operar | Pendiente |
 | `client_payment_preferences` | QR / PAGAR / PagoMisCuentas | Pendiente |
