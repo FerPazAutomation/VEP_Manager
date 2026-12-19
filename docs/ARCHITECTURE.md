@@ -36,6 +36,16 @@ Usuario → Web → API (autorización/permisos) → job → worker → servicio
 
 Pendiente cuando haga falta: BullMQ/Redis, worker Playwright.
 
+## Web — pantallas actuales
+
+| Ruta | Qué hace |
+|---|---|
+| `/` | Redirige a `/bienvenida` |
+| `/login` | Formulario de ingreso; si ya hay sesión va a `/bienvenida` |
+| `/bienvenida` | Consulta `/api/auth/me`; sin sesión redirige a `/login?motivo=sesion` |
+
+Las páginas no contienen datos: todo dato sale de la API, que es la que aplica sesión, tenant y rol. En desarrollo, `/api/*` se reenvía a la API (proxy de Vite en `astro.config.mjs`); al desplegar hará falta un reverse proxy equivalente en el mismo dominio.
+
 ## API — endpoints actuales
 
 | Método | Ruta | Acceso |

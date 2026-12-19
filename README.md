@@ -3,9 +3,9 @@
 Repositorio de trabajo para el MVP de VEP Manager.
 
 ## Estado
-Documentación de discovery, fundaciones locales (web, API, Postgres + Prisma base) y scripts de arranque.
+Etapa 2 (panel sin ARCA) en curso: login interno del SaaS, estudios con roles (`ORG_ADMIN` / `ACCOUNTANT`) y pantalla de bienvenida, todo con datos ficticios.
 
-**Todavía no** hay login SaaS completo, importación de clientes, automatización ARCA/CCMA ni generación de VEP/QR. No ingresar credenciales reales ni claves fiscales.
+**Todavía no** hay importación de clientes, automatización ARCA/CCMA ni generación de VEP/QR. No ingresar credenciales reales ni claves fiscales.
 
 ## Requisitos
 - Node.js 22+
@@ -23,7 +23,10 @@ pnpm start:local
 Eso levanta Postgres, aplica migraciones, y arranca API + web.
 
 - API: http://127.0.0.1:3001/health
-- Web: http://localhost:4321/
+- Web: http://localhost:4321/ (redirige a `/bienvenida`; sin sesión, a `/login`)
+- Logs: `.vep-logs\api.log`, `api.err.log`, `web.log`, `web.err.log`
+
+La web habla con la API a través de `/api/*` (proxy de Astro en desarrollo), así la cookie de sesión queda en el mismo origen.
 
 Detener:
 

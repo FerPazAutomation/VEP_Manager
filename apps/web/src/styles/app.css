@@ -1,0 +1,200 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: "Segoe UI", system-ui, sans-serif;
+  color: var(--vep-text);
+  background:
+    radial-gradient(circle at top right, rgba(232, 93, 4, 0.16), transparent 45%),
+    linear-gradient(160deg, var(--vep-navy-deep), var(--vep-navy));
+  background-attachment: fixed;
+}
+
+a {
+  color: var(--vep-accent);
+}
+
+/* ---------- Marca ---------- */
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  color: var(--vep-text);
+  text-decoration: none;
+}
+.brand-mark {
+  width: 2.5rem;
+  height: 2.5rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--vep-navy);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+.brand-mark span {
+  color: var(--vep-accent);
+}
+.accent-line {
+  width: 3.5rem;
+  height: 3px;
+  margin: 0.75rem 0 1.25rem;
+  background: var(--vep-accent);
+}
+
+/* ---------- Superficies ---------- */
+.panel {
+  background: var(--vep-surface);
+  color: var(--vep-ink);
+  padding: 2rem;
+  border-top: 4px solid var(--vep-accent);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.28);
+}
+.muted {
+  color: var(--vep-text-muted);
+}
+.panel .muted {
+  color: #5b6378;
+}
+
+/* ---------- Panel autenticado ---------- */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  padding-bottom: 1.25rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+.topbar-user {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  font-size: 0.9rem;
+}
+.hero {
+  padding: 3rem 0 2rem;
+}
+.hero h1 {
+  margin: 0;
+  font-size: clamp(2rem, 4vw, 2.75rem);
+}
+.eyebrow {
+  margin: 0 0 0.5rem;
+  color: var(--vep-accent);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 0.8rem;
+}
+.role-badge {
+  display: inline-block;
+  padding: 0.15rem 0.6rem;
+  border: 1px solid var(--vep-accent);
+  color: var(--vep-text);
+  font-weight: 600;
+  font-size: 0.85rem;
+}
+.section-title {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--vep-text-muted);
+  margin: 0 0 1rem;
+}
+.cards {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+}
+.card {
+  padding: 1.5rem;
+}
+.card h3 {
+  margin: 0 0 0.5rem;
+}
+.card p {
+  margin: 0 0 1rem;
+  line-height: 1.5;
+}
+.soon {
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--vep-accent);
+}
+
+/* ---------- Formularios ---------- */
+.field {
+  display: grid;
+  gap: 0.35rem;
+  margin-bottom: 1rem;
+}
+.field label {
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+.field input {
+  font: inherit;
+  padding: 0.65rem 0.75rem;
+  border: 1px solid #c9cedb;
+  color: var(--vep-ink);
+}
+.field input:focus-visible {
+  outline: 2px solid var(--vep-accent);
+  outline-offset: 1px;
+  border-color: var(--vep-accent);
+}
+
+.button {
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 0.7rem 1.2rem;
+  border: none;
+  background: var(--vep-accent);
+  color: var(--vep-text);
+}
+.button:hover:not(:disabled) {
+  background: var(--vep-accent-hover);
+}
+.button:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+.button:focus-visible {
+  outline: 2px solid var(--vep-text);
+  outline-offset: 2px;
+}
+.button-ghost {
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+}
+.button-ghost:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.08);
+}
+.button-block {
+  width: 100%;
+}
+
+.alert {
+  margin: 0 0 1rem;
+  padding: 0.7rem 0.85rem;
+  border-left: 3px solid #c0392b;
+  background: #fdecea;
+  color: #7a1f16;
+}
+.notice {
+  margin: 0 0 1rem;
+  padding: 0.7rem 0.85rem;
+  border-left: 3px solid var(--vep-accent);
+  background: #fff4ec;
+  color: var(--vep-ink);
+}

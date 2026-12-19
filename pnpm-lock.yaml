@@ -233,6 +233,9 @@ importers:
       '@types/react-dom':
         specifier: ^19.1.5
         version: 19.3.0(@types/react@19.3.4)
+      '@vep/shared':
+        specifier: workspace:*
+        version: link:../../packages/shared
       astro:
         specifier: ^5.8.0
         version: 5.18.2(@types/node@22.20.8)(jiti@2.7.0)(rollup@4.71.1)(tsx@4.23.16)(typescript@5.9.3)
@@ -242,6 +245,10 @@ importers:
       react-dom:
         specifier: ^19.1.0
         version: 19.3.1(react@19.3.1)
+    devDependencies:
+      vitest:
+        specifier: ^3.1.4
+        version: 3.2.7(@types/debug@4.1.13)(@types/node@22.20.8)(jiti@2.7.0)(tsx@4.23.16)
 
   packages/database:
     dependencies:

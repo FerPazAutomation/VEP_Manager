@@ -1,0 +1,35 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { LoginForm } from "../components/LoginForm";
+---
+
+<BaseLayout title="Ingresar">
+  <main class="login">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true"><span>V</span>M</span>
+      <strong>VEP Manager</strong>
+    </div>
+    <div class="accent-line" aria-hidden="true"></div>
+
+    <div class="panel">
+      <h1>Ingresar al panel</h1>
+      <p class="muted">Usá el usuario del estudio. Acá nunca se piden claves fiscales.</p>
+      <LoginForm client:load />
+    </div>
+  </main>
+</BaseLayout>
+
+<style>
+  .login {
+    max-width: 26rem;
+    margin: 0 auto;
+    padding: 4rem 1.25rem;
+  }
+  h1 {
+    margin: 0 0 0.35rem;
+    font-size: 1.5rem;
+  }
+  .panel > p {
+    margin: 0 0 1.5rem;
+  }
+</style>

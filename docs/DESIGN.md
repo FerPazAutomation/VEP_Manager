@@ -23,4 +23,6 @@ Paleta inspirada en el look de referencia (estudio contable: navy + acento naran
 
 ## Alcance actual
 
-Solo tokens CSS en la web de fundaciones. No hay landing completa todavía.
+- Tokens en `apps/web/src/styles/tokens.css`; componentes base (panel, botón, campos, alertas) en `app.css`.
+- Pantallas: `/login` (panel blanco sobre navy, CTA naranja) y `/bienvenida` (estudio, saludo, rol y próximos módulos).
+- Tipografía: por ahora la del sistema (`Segoe UI` / `system-ui`). Falta elegir la fuente definitiva.
