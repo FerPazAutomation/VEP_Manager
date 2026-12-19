@@ -1,0 +1,102 @@
+import { afterAll, beforeEach, describe, expect, it } from "vitest";
+import { Prisma, PrismaClient } from "@prisma/client";
+import { getTestDatabaseUrl } from "./test-support/test-db.js";
+
+const db = new PrismaClient({ datasourceUrl: getTestDatabaseUrl() });
+
+const FAKE_HASH = "scrypt$1024$8$1$ficticio$ficticio";
+
+async function createUser(email: string) {
+  return db.user.create({ data: { email, name: "Usuario Ficticio", passwordHash: FAKE_HASH } });
+}
+
+function expectPrismaCode(error: unknown, code: string) {
+  expect(error).toBeInstanceOf(Prisma.PrismaClientKnownRequestError);
+  expect((error as Prisma.PrismaClientKnownRequestError).code).toBe(code);
+}
+
+beforeEach(async () => {
+  await db.session.deleteMany();
+  await db.membership.deleteMany();
+  await db.user.deleteMany();
+  await db.organization.deleteMany();
+});
+
+afterAll(async () => {
+  await db.$disconnect();
+});
+
+describe("users", () => {
+  it("no permite dos usuarios con el mismo email", async () => {
+    await createUser("repetido@ejemplo.test");
+    const error = await createUser("repetido@ejemplo.test").catch((e: unknown) => e);
+    expectPrismaCode(error, "P2002");
+  });
+
+  it("nuevos usuarios quedan activos por defecto", async () => {
+    const user = await createUser("activo@ejemplo.test");
+    expect(user.isActive).toBe(true);
+  });
+});
+
+describe("memberships", () => {
+  it("un usuario tiene como máximo una membresía por organización", async () => {
+    const org = await db.organization.create({ data: { name: "Org Ficticia" } });
+    const user = await createUser("uno@ejemplo.test");
+    await db.membership.create({ data: { userId: user.id, organizationId: org.id, role: "ACCOUNTANT" } });
+
+    const error = await db.membership
+      .create({ data: { userId: user.id, organizationId: org.id, role: "ORG_ADMIN" } })
+      .catch((e: unknown) => e);
+    expectPrismaCode(error, "P2002");
+  });
+
+  it("un usuario puede pertenecer a varias organizaciones", async () => {
+    const [a, b] = await Promise.all([
+      db.organization.create({ data: { name: "Org A" } }),
+      db.organization.create({ data: { name: "Org B" } }),
+    ]);
+    const user = await createUser("multi@ejemplo.test");
+    await db.membership.create({ data: { userId: user.id, organizationId: a.id, role: "ACCOUNTANT" } });
+    await db.membership.create({ data: { userId: user.id, organizationId: b.id, role: "ORG_ADMIN" } });
+
+    expect(await db.membership.count({ where: { userId: user.id } })).toBe(2);
+  });
+
+  it("no se puede borrar una organización que tiene miembros", async () => {
+    const org = await db.organization.create({ data: { name: "Org Con Miembros" } });
+    const user = await createUser("miembro@ejemplo.test");
+    await db.membership.create({ data: { userId: user.id, organizationId: org.id, role: "ACCOUNTANT" } });
+
+    const error = await db.organization.delete({ where: { id: org.id } }).catch((e: unknown) => e);
+    expectPrismaCode(error, "P2003");
+  });
+});
+
+describe("sessions", () => {
+  async function createSession(tokenHash: string) {
+    const org = await db.organization.create({ data: { name: "Org Sesiones" } });
+    const user = await createUser(`${tokenHash}@ejemplo.test`);
+    const membership = await db.membership.create({
+      data: { userId: user.id, organizationId: org.id, role: "ACCOUNTANT" },
+    });
+    const session = await db.session.create({
+      data: { tokenHash, membershipId: membership.id, expiresAt: new Date(Date.now() + 60_000) },
+    });
+    return { membership, session };
+  }
+
+  it("el hash del token es único", async () => {
+    const { membership } = await createSession("hash-a");
+    const error = await db.session
+      .create({ data: { tokenHash: "hash-a", membershipId: membership.id, expiresAt: new Date() } })
+      .catch((e: unknown) => e);
+    expectPrismaCode(error, "P2002");
+  });
+
+  it("quitar la membresía elimina sus sesiones (pierde acceso al instante)", async () => {
+    const { membership, session } = await createSession("hash-b");
+    await db.membership.delete({ where: { id: membership.id } });
+    expect(await db.session.findUnique({ where: { id: session.id } })).toBeNull();
+  });
+});

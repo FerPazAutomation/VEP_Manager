@@ -1,12 +1,13 @@
 # Modelo de datos — mapa objetivo
 
-Lista de entidades previstas (manual previo + discovery). **Solo `organizations` está en Prisma hoy.**
+Lista de entidades previstas (manual previo + discovery).
 
 | Entidad | Qué representa | Estado en código |
 |---|---|---|
-| `organizations` | Estudios contables (tenant) | Base Prisma |
-| `users` | Personas que inician sesión en el SaaS | Pendiente |
-| `memberships` | Usuario ↔ organización ↔ rol | Pendiente |
+| `organizations` | Estudios contables (tenant) | Prisma |
+| `users` | Personas que inician sesión en el SaaS (email único, `password_hash` scrypt) | Prisma |
+| `memberships` | Usuario ↔ organización ↔ rol (`ORG_ADMIN` / `ACCOUNTANT`), única por par | Prisma |
+| `sessions` | Sesión del SaaS colgada de una membresía; guarda solo el hash del token | Prisma |
 | `clients` | Contribuyentes del estudio | Pendiente |
 | `client_authorizations` | Mecanismo autorizado para operar | Pendiente |
 | `client_payment_preferences` | QR / PAGAR / PagoMisCuentas | Pendiente |
@@ -26,3 +27,6 @@ Lista de entidades previstas (manual previo + discovery). **Solo `organizations`
 - Toda fila de negocio de un estudio lleva `organization_id`.
 - **No** hay columna ni tabla de claves fiscales.
 - CUIT completo: minimizar en logs; en UI preferir enmascarado.
+- El tenant activo de una petición sale de la sesión (`sessions.membership_id`), nunca de un parámetro enviado por el navegador.
+- No se puede borrar una organización con miembros (`Restrict`). Quitar una membresía elimina sus sesiones (`Cascade`).
+- Roles por organización. No existe todavía un rol global de plataforma.

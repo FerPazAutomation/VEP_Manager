@@ -51,6 +51,16 @@ pnpm dev:api
 pnpm dev:web
 ```
 
+Usuarios ficticios para desarrollo (solo con `APP_ENV=local`):
+
+```powershell
+pnpm db:seed:demo
+```
+
+Crea dos estudios ficticios con un admin y contadoras de prueba. Muestra contraseñas aleatorias **una sola vez**: volver a correrlo las rota y cierra sus sesiones.
+
+Los tests de integración usan una base aparte, `vep_manager_test` (`DATABASE_URL_TEST`), y vacían sus tablas en cada corrida. No apuntes esa variable a una base con datos reales.
+
 Postgres local usa el puerto **5434** (para no chocar con otros Postgres en 5432/5433). Ver `.env.example`.
 
 ## Estructura

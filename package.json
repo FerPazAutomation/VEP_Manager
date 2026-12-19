@@ -16,6 +16,7 @@
     "db:generate": "pnpm --filter @vep/database generate",
     "db:migrate": "pnpm --filter @vep/database migrate:deploy",
     "db:migrate:dev": "pnpm --filter @vep/database migrate:dev",
+    "db:seed:demo": "pnpm --filter @vep/api seed:demo",
     "start:local": "powershell -ExecutionPolicy Bypass -File ./scripts/Start-VEPManager.ps1",
     "stop:local": "powershell -ExecutionPolicy Bypass -File ./scripts/Stop-VEPManager.ps1",
     "update:local": "powershell -ExecutionPolicy Bypass -File ./scripts/Update-VEPManager.ps1"

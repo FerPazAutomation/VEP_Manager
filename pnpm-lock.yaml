@@ -190,6 +190,9 @@ importers:
       '@fastify/cors':
         specifier: ^11.0.1
         version: 11.4.3
+      '@vep/database':
+        specifier: workspace:*
+        version: link:../../packages/database
       '@vep/shared':
         specifier: workspace:*
         version: link:../../packages/shared
@@ -237,6 +240,9 @@ importers:
         specifier: ^6.9.0
         version: 6.19.3(prisma@6.19.3(typescript@5.9.3))(typescript@5.9.3)
     devDependencies:
+      '@types/node':
+        specifier: ^22.20.8
+        version: 22.20.8
       prisma:
         specifier: ^6.9.0
         version: 6.19.3(typescript@5.9.3)
