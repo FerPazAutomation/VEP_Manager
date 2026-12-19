@@ -3,62 +3,67 @@
 Repositorio de trabajo para el MVP de VEP Manager.
 
 ## Estado
-Hay documentación de discovery y **fundaciones locales**: monorepo, web mínima, API con healthcheck y PostgreSQL en Docker.
+Documentación de discovery, fundaciones locales (web, API, Postgres + Prisma base) y scripts de arranque.
 
-**Todavía no** hay login, importación de clientes, automatización ARCA/CCMA ni generación de VEP/QR. No ingresar credenciales reales.
+**Todavía no** hay login SaaS completo, importación de clientes, automatización ARCA/CCMA ni generación de VEP/QR. No ingresar credenciales reales ni claves fiscales.
 
 ## Requisitos
-- Node.js 22+ (en este equipo se verificó Node 26)
+- Node.js 22+
 - pnpm
 - Git
 - Docker Desktop
 
-## Cómo levantar en local
-
-1. Copiar variables de ejemplo (sin secretos fiscales):
-
-```powershell
-Copy-Item .env.example .env
-```
-
-2. Levantar PostgreSQL:
-
-```powershell
-pnpm db:up
-pnpm db:check
-```
-
-`db:check` debe mostrar `accepting connections`.
-
-3. Instalar dependencias:
+## Arranque rápido (recomendado)
 
 ```powershell
 pnpm install
+pnpm start:local
 ```
 
-4. En una terminal, API:
+Eso levanta Postgres, aplica migraciones, y arranca API + web.
+
+- API: http://127.0.0.1:3001/health
+- Web: http://localhost:4321/
+
+Detener:
 
 ```powershell
+pnpm stop:local
+```
+
+Actualizar dependencias + migraciones + tests:
+
+```powershell
+pnpm update:local
+```
+
+Scripts equivalentes: `scripts/Start-VEPManager.ps1`, `Stop-VEPManager.ps1`, `Update-VEPManager.ps1`.
+
+## Comandos manuales
+
+```powershell
+Copy-Item .env.example .env   # solo la primera vez
+pnpm db:up
+pnpm db:check
+pnpm db:migrate
+pnpm test
 pnpm dev:api
-```
-
-Probar: [http://127.0.0.1:3001/health](http://127.0.0.1:3001/health)  
-Debe responder `{"status":"ok","service":"api"}`.
-
-5. En otra terminal, web:
-
-```powershell
 pnpm dev:web
 ```
 
-Abrir [http://localhost:4321](http://localhost:4321).  
-Si la API está arriba, la página indica que respondió ok.
+Postgres local usa el puerto **5434** (para no chocar con otros Postgres en 5432/5433). Ver `.env.example`.
 
-6. Tests:
+## Estructura
 
-```powershell
-pnpm test
-```
+| Ruta | Rol |
+|---|---|
+| `apps/web` | Panel Astro + React |
+| `apps/api` | Fastify + healthcheck |
+| `packages/database` | Prisma + migraciones |
+| `packages/shared` | Tipos compartidos |
+| `ai/agents` | Roles de asistencia IA |
+| `ai/skills` | Procedimientos reutilizables |
+| `docs/` | Arquitectura, seguridad, discovery, diseño |
 
 ## Seguridad
 - No subir contraseñas, cookies, tokens, CUIT completos ni capturas con datos personales.

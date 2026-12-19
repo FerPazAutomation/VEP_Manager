@@ -9,9 +9,15 @@
     "dev": "pnpm --parallel --filter @vep/api --filter @vep/web dev",
     "dev:api": "pnpm --filter @vep/api dev",
     "dev:web": "pnpm --filter @vep/web dev",
-    "test": "pnpm --filter @vep/api test",
+    "test": "pnpm --filter @vep/api test && pnpm --filter @vep/database test",
     "db:up": "docker compose up -d",
     "db:down": "docker compose down",
-    "db:check": "docker compose exec -T postgres pg_isready -U vep -d vep_manager"
+    "db:check": "docker compose exec -T postgres pg_isready -U vep -d vep_manager",
+    "db:generate": "pnpm --filter @vep/database generate",
+    "db:migrate": "pnpm --filter @vep/database migrate:deploy",
+    "db:migrate:dev": "pnpm --filter @vep/database migrate:dev",
+    "start:local": "powershell -ExecutionPolicy Bypass -File ./scripts/Start-VEPManager.ps1",
+    "stop:local": "powershell -ExecutionPolicy Bypass -File ./scripts/Stop-VEPManager.ps1",
+    "update:local": "powershell -ExecutionPolicy Bypass -File ./scripts/Update-VEPManager.ps1"
   }
 }

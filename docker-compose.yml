@@ -4,7 +4,7 @@ services:
     container_name: vep-manager-postgres
     restart: unless-stopped
     ports:
-      - "5432:5432"
+      - "5434:5432"
     environment:
       POSTGRES_USER: vep
       POSTGRES_PASSWORD: vep_local_only

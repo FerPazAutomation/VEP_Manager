@@ -6,7 +6,7 @@ Actuá como mentor técnico y desarrollador senior que acompaña a una persona c
 ## Reglas de trabajo
 1. Antes de modificar archivos, resumí objetivo, plan, archivos afectados, dependencias y riesgos.
 2. Trabajá en tareas pequeñas y verificables. No construyas el producto entero en una sola respuesta.
-3. Leé primero `README.md` y los documentos relevantes de `docs/`.
+3. Leé primero `README.md` y los documentos relevantes de `docs/`. Roles/skills en `ai/agents` y `ai/skills` cuando apliquen.
 4. Preferí TypeScript y soluciones simples. No agregues dependencias sin justificar.
 5. Separá reglas de negocio, API, interfaz y automatización de navegador.
 6. Agregá o actualizá tests junto con cada cambio.

@@ -1,5 +1,6 @@
 ---
 import { FoundationStatus } from "../components/FoundationStatus";
+import "../styles/tokens.css";
 ---
 
 <html lang="es">
@@ -9,21 +10,85 @@ import { FoundationStatus } from "../components/FoundationStatus";
     <title>VEP Manager</title>
     <style>
       body {
-        font-family: Georgia, serif;
-        margin: 2rem auto;
+        margin: 0;
+        min-height: 100vh;
+        font-family: "Segoe UI", Tahoma, sans-serif;
+        color: var(--vep-text);
+        background:
+          linear-gradient(160deg, rgba(18, 22, 42, 0.92), rgba(26, 31, 54, 0.88)),
+          radial-gradient(circle at top right, rgba(232, 93, 4, 0.18), transparent 40%),
+          var(--vep-navy-deep);
+      }
+      main {
+        margin: 0 auto;
         max-width: 40rem;
+        padding: 3rem 1.5rem;
+      }
+      .brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.75rem;
+        margin-bottom: 1.5rem;
+      }
+      .mark {
+        width: 2.5rem;
+        height: 2.5rem;
+        display: grid;
+        place-items: center;
+        background: var(--vep-navy);
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        font-weight: 700;
+        letter-spacing: 0.02em;
+      }
+      .mark span {
+        color: var(--vep-accent);
+      }
+      h1 {
+        margin: 0 0 0.35rem;
+        font-size: 2.25rem;
+        font-weight: 700;
+      }
+      .accent-line {
+        width: 3.5rem;
+        height: 3px;
+        margin: 0.75rem 0 1.25rem;
+        background: var(--vep-accent);
+      }
+      p {
+        margin: 0 0 0.75rem;
+        color: var(--vep-text-muted);
         line-height: 1.5;
-        color: #1b1b1b;
-        background: #f7f4ef;
       }
       code {
+        color: var(--vep-text);
         font-family: Consolas, monospace;
+      }
+      .status {
+        margin-top: 1.5rem;
+        padding: 1rem 1.1rem;
+        background: rgba(255, 255, 255, 0.06);
+        border-left: 3px solid var(--vep-accent);
+      }
+      .status :global(p) {
+        margin: 0;
+        color: var(--vep-text);
       }
     </style>
   </head>
   <body>
-    <h1>VEP Manager</h1>
-    <p>Fundaciones locales. Esta pantalla todavía no incluye login, importación ni ARCA.</p>
-    <FoundationStatus client:load />
+    <main>
+      <div class="brand">
+        <div class="mark"><span>V</span>M</div>
+        <div>
+          <strong>VEP Manager</strong>
+        </div>
+      </div>
+      <h1>VEP Manager</h1>
+      <div class="accent-line" aria-hidden="true"></div>
+      <p>Fundaciones locales. Esta pantalla todavía no incluye login, importación ni ARCA.</p>
+      <div class="status">
+        <FoundationStatus client:load />
+      </div>
+    </main>
   </body>
 </html>
