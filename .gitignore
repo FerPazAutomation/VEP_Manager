@@ -8,4 +8,10 @@ test-results/
 playwright-report/
 coverage/
 .DS_Store
+Thumbs.db
 *.log
+.astro/
+.turbo/
+*.tsbuildinfo
+evidence/
+screenshots/

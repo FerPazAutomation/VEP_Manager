@@ -1,0 +1,29 @@
+---
+import { FoundationStatus } from "../components/FoundationStatus";
+---
+
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>VEP Manager</title>
+    <style>
+      body {
+        font-family: Georgia, serif;
+        margin: 2rem auto;
+        max-width: 40rem;
+        line-height: 1.5;
+        color: #1b1b1b;
+        background: #f7f4ef;
+      }
+      code {
+        font-family: Consolas, monospace;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>VEP Manager</h1>
+    <p>Fundaciones locales. Esta pantalla todavía no incluye login, importación ni ARCA.</p>
+    <FoundationStatus client:load />
+  </body>
+</html>

@@ -2,7 +2,7 @@
 
 | ID | Decisión | Estado | Responsable/fecha | Evidencia |
 |---|---|---|---|---|
-| D-001 | Stack TypeScript y monorepo modular | Propuesta | Pendiente | Validar en etapa 1 |
+| D-001 | Stack TypeScript y monorepo modular | Confirmado (fundaciones) | Fernando / 2026-12-18 | pnpm workspaces, Astro + React, Fastify, PostgreSQL local en Docker. Prisma queda para la siguiente entrega de datos. |
 | D-002 | Fecha operativa del estudio | Confirmado | Fernando / 2026-12-18 | Los reportes para generar QR/VEP se habilitan desde el **primer día calendario** del mes. |
 | D-003 | Regla de consulta y generación | Confirmado (MVP) | Contadora / 2026-12-18 | Período = mes corriente. Flujo: Cálculo de Deuda → Volante de Pago → seleccionar período (autoselección de conceptos) → Generar VEP o QR → elegir medio → confirmar envío a entidad. |
 | D-004 | “Pago Link” = PAGAR/Red Link | Confirmado | Contadora / 2026-12-18 | Pago Link = pagar con Red Link. |

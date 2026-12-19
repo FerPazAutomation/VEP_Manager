@@ -1,0 +1,17 @@
+{
+  "name": "vep-manager",
+  "private": true,
+  "packageManager": "pnpm@12.30.1",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "pnpm --parallel --filter @vep/api --filter @vep/web dev",
+    "dev:api": "pnpm --filter @vep/api dev",
+    "dev:web": "pnpm --filter @vep/web dev",
+    "test": "pnpm --filter @vep/api test",
+    "db:up": "docker compose up -d",
+    "db:down": "docker compose down",
+    "db:check": "docker compose exec -T postgres pg_isready -U vep -d vep_manager"
+  }
+}

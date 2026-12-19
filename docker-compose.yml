@@ -1,0 +1,21 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: vep-manager-postgres
+    restart: unless-stopped
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_USER: vep
+      POSTGRES_PASSWORD: vep_local_only
+      POSTGRES_DB: vep_manager
+    volumes:
+      - vep_pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U vep -d vep_manager"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  vep_pg_data:
