@@ -3,6 +3,7 @@
  * - Solo corre con APP_ENV=local.
  * - Genera contraseñas aleatorias y las muestra UNA vez en la terminal; no se guardan en ningún archivo.
  * - Re-ejecutarlo rota las contraseñas y cierra las sesiones de estos usuarios.
+ * - Los clientes demo se crean o se restauran a sus valores originales (por estudio + CUIT).
  */
 import { existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -19,7 +20,17 @@ if (process.env.APP_ENV !== "local") {
 const { prisma } = await import("@vep/database");
 
 type DemoUser = { email: string; name: string; role: "ORG_ADMIN" | "ACCOUNTANT" };
-type DemoOrg = { id: string; name: string; users: DemoUser[] };
+type DemoClient = {
+  name: string;
+  cuit: string;
+  phone?: string;
+  preferredPaymentMethod: "QR" | "PAGAR" | "PAGOMISCUENTAS";
+  isActive?: boolean;
+};
+type DemoOrg = { id: string; name: string; users: DemoUser[]; clients: DemoClient[] };
+
+// CUITs ficticios: válidos por dígito verificador pero con números bajos, para no coincidir
+// con contribuyentes reales conocidos. PENDIENTE: confirmar que no corresponden a personas reales.
 
 const DEMO_ORGS: DemoOrg[] = [
   {
@@ -29,11 +40,28 @@ const DEMO_ORGS: DemoOrg[] = [
       { email: "admin@estudio-demo.test", name: "Admin Demo", role: "ORG_ADMIN" },
       { email: "contadora@estudio-demo.test", name: "Contadora Demo", role: "ACCOUNTANT" },
     ],
+    clients: [
+      { name: "Almacén La Esquina (ficticio)", cuit: "20000000028", phone: "+5491100000001", preferredPaymentMethod: "QR" },
+      { name: "Bicicletería Rueda Libre (ficticio)", cuit: "20000000060", preferredPaymentMethod: "PAGAR" },
+      { name: "Carpintería Don Pino (ficticio)", cuit: "20000000109", phone: "+5493510000002", preferredPaymentMethod: "PAGOMISCUENTAS" },
+      { name: "Dietética Semillas (ficticio)", cuit: "27000000014", preferredPaymentMethod: "QR" },
+      { name: "Estética Brillo (ficticio)", cuit: "27000000057", phone: "+5492610000003", preferredPaymentMethod: "PAGAR" },
+      { name: "Ferretería El Tornillo (ficticio)", cuit: "27000000103", preferredPaymentMethod: "QR" },
+      { name: "Gimnasio Fuerza (ficticio)", cuit: "30000000058", preferredPaymentMethod: "PAGOMISCUENTAS" },
+      { name: "Heladería Polar (ficticio)", cuit: "30000000090", phone: "+5492230000004", preferredPaymentMethod: "QR" },
+      { name: "Imprenta Tinta Fresca (ficticio)", cuit: "30000000139", preferredPaymentMethod: "PAGAR", isActive: false },
+      { name: "Jardín Verde (ficticio)", cuit: "20000000141", preferredPaymentMethod: "QR", isActive: false },
+    ],
   },
   {
     id: "org_demo_norte",
     name: "Estudio Norte (ficticio)",
     users: [{ email: "contadora@estudio-norte.test", name: "Contadora Norte", role: "ACCOUNTANT" }],
+    clients: [
+      // Mismo CUIT que un cliente del Estudio Demo: el CUIT es único por estudio, no global.
+      { name: "Almacén del Norte (ficticio)", cuit: "20000000028", preferredPaymentMethod: "PAGAR" },
+      { name: "Kiosco Norteño (ficticio)", cuit: "27000000154", preferredPaymentMethod: "QR" },
+    ],
   },
 ];
 
@@ -66,6 +94,20 @@ try {
       await prisma.session.deleteMany({ where: { membershipId: membership.id } });
 
       credentials.push({ org: org.name, email: demo.email, role: demo.role, password });
+    }
+
+    for (const client of org.clients) {
+      const data = {
+        name: client.name,
+        phone: client.phone ?? null,
+        preferredPaymentMethod: client.preferredPaymentMethod,
+        isActive: client.isActive ?? true,
+      };
+      await prisma.client.upsert({
+        where: { organizationId_cuit: { organizationId: org.id, cuit: client.cuit } },
+        create: { organizationId: org.id, cuit: client.cuit, ...data },
+        update: data,
+      });
     }
   }
 

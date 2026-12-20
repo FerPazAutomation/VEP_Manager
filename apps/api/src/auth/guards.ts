@@ -18,9 +18,17 @@ export function sendError(reply: FastifyReply, status: number, body: ApiErrorRes
 export function createGuards(authService: AuthService) {
   const requireAuth: preHandlerAsyncHookHandler = async (request, reply) => {
     const token = request.cookies[SESSION_COOKIE];
-    const context = token ? await authService.resolveSession(token) : null;
-    if (!context) {
+    if (!token) {
       return sendError(reply, 401, { error: "UNAUTHENTICATED", message: "Iniciá sesión para continuar." });
+    }
+    const context = await authService.resolveSession(token);
+    if (!context) {
+      reply.clearCookie(SESSION_COOKIE, { path: "/" });
+      return sendError(reply, 401, {
+        error: "UNAUTHENTICATED",
+        message: "Iniciá sesión para continuar.",
+        sessionEnded: true,
+      });
     }
     request.auth = context;
   };

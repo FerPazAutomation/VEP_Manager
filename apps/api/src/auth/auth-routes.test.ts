@@ -47,6 +47,7 @@ describe("POST /auth/login", () => {
     });
     const cookie = response.cookies.find((c) => c.name === SESSION_COOKIE);
     expect(cookie).toMatchObject({ httpOnly: true, sameSite: "Lax", path: "/" });
+    expect(cookie?.secure).toBeFalsy();
     expect(token).toBeTruthy();
     expect(response.headers["cache-control"]).toBe("no-store");
   });
@@ -134,15 +135,19 @@ describe("POST /auth/login", () => {
 });
 
 describe("GET /auth/me", () => {
-  it("sin cookie responde 401", async () => {
+  it("sin cookie responde 401 y no marca la sesión como terminada", async () => {
     const response = await app.inject({ method: "GET", url: "/auth/me" });
     expect(response.statusCode).toBe(401);
     expect(response.json()).toMatchObject({ error: "UNAUTHENTICATED" });
+    expect(response.json().sessionEnded).toBeUndefined();
   });
 
-  it("con un token inventado responde 401", async () => {
+  it("con un token inventado responde 401, marca la sesión como terminada y borra la cookie", async () => {
     const response = await app.inject({ method: "GET", url: "/auth/me", cookies: withSession("inventado") });
     expect(response.statusCode).toBe(401);
+    expect(response.json()).toMatchObject({ error: "UNAUTHENTICATED", sessionEnded: true });
+    const cleared = response.cookies.find((c) => c.name === SESSION_COOKIE);
+    expect(cleared?.value).toBe("");
   });
 
   it("con sesión válida devuelve usuario, estudio y rol", async () => {
@@ -165,6 +170,7 @@ describe("GET /auth/me", () => {
 
     const response = await app.inject({ method: "GET", url: "/auth/me", cookies: withSession(token) });
     expect(response.statusCode).toBe(401);
+    expect(response.json()).toMatchObject({ sessionEnded: true });
   });
 
   it("más de 2 h sin actividad cierra la sesión y la marca revocada", async () => {
@@ -175,6 +181,7 @@ describe("GET /auth/me", () => {
 
     const response = await app.inject({ method: "GET", url: "/auth/me", cookies: withSession(token) });
     expect(response.statusCode).toBe(401);
+    expect(response.json()).toMatchObject({ sessionEnded: true });
     const session = await testDb.session.findUnique({ where: { tokenHash: hashSessionToken(token!) } });
     expect(session?.revokedAt).not.toBeNull();
   });

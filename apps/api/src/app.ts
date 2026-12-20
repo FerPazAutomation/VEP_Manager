@@ -11,14 +11,19 @@ import {
   DEFAULT_SESSION_TTL_MS,
 } from "./auth/auth-service.js";
 import { createGuards } from "./auth/guards.js";
+import { clientRoutes } from "./clients/client-routes.js";
 import { organizationRoutes } from "./organization/organization-routes.js";
 import { createOriginCheck } from "./security/origin-check.js";
+import { cookieSecureForEnv } from "./security/runtime-env.js";
 
 export type BuildAppOptions = {
   /** Cliente Prisma. Por defecto, el singleton de @vep/database (DATABASE_URL). */
   db?: PrismaClient;
   webOrigin?: string;
-  /** Por defecto true salvo APP_ENV=local (sin HTTPS en desarrollo). */
+  /**
+   * Por defecto true salvo APP_ENV=local o e2e (HTTP en desarrollo y en Playwright).
+   * Cualquier otro ambiente, incluido "production", exige Secure.
+   */
   cookieSecure?: boolean;
   sessionTtlMs?: number;
   idleTimeoutMs?: number;
@@ -29,7 +34,7 @@ export async function buildApp(options: BuildAppOptions = {}) {
   const app = Fastify({ logger: false });
   const webOrigin = options.webOrigin ?? process.env.WEB_ORIGIN ?? "http://localhost:4321";
   const db = options.db ?? (await import("@vep/database")).prisma;
-  const cookieSecure = options.cookieSecure ?? process.env.APP_ENV !== "local";
+  const cookieSecure = options.cookieSecure ?? cookieSecureForEnv(process.env.APP_ENV);
 
   await app.register(cors, { origin: webOrigin, credentials: true });
   await app.register(cookie);
@@ -52,7 +57,8 @@ export async function buildApp(options: BuildAppOptions = {}) {
   app.setErrorHandler((error: FastifyError, _request, reply) => {
     const status = error.statusCode ?? 500;
     if (status < 500) return reply.code(status).send(error);
-    console.error(error);
+    const code = error && typeof error === "object" && "code" in error ? String(error.code) : undefined;
+    console.error("unexpected error", { name: error.name, code });
     return reply.code(500).send({ error: "INTERNAL_ERROR", message: "Error inesperado." });
   });
 
@@ -73,6 +79,7 @@ export async function buildApp(options: BuildAppOptions = {}) {
     loginRateLimit: options.loginRateLimit ?? { max: 5, timeWindow: 15 * 60 * 1000 },
   });
   await app.register(organizationRoutes, { db, guards });
+  await app.register(clientRoutes, { db, guards });
 
   return app;
 }

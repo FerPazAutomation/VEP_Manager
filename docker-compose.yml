@@ -11,6 +11,7 @@ services:
       POSTGRES_DB: vep_manager
     volumes:
       - vep_pg_data:/var/lib/postgresql/data
+      - ./docker/postgres/init:/docker-entrypoint-initdb.d:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U vep -d vep_manager"]
       interval: 5s

@@ -14,6 +14,7 @@ model Organization {
   createdAt   DateTime     @default(now()) @map("created_at")
   updatedAt   DateTime     @updatedAt @map("updated_at")
   memberships Membership[]
+  clients     Client[]
 
   @@map("organizations")
 }
@@ -74,4 +75,34 @@ model Session {
 
   @@index([membershipId])
   @@map("sessions")
+}
+
+/// Medio de pago preferido del cliente (D-008). QR genera QR; PAGAR y PAGOMISCUENTAS generan VEP.
+enum PaymentMethod {
+  QR
+  PAGAR
+  PAGOMISCUENTAS
+
+  @@map("payment_method")
+}
+
+/// Contribuyente que atiende el estudio. Nunca guarda claves fiscales (ni la columna CLAVE del Excel).
+model Client {
+  id                     String        @id @default(cuid())
+  organizationId         String        @map("organization_id")
+  name                   String
+  /// 11 dígitos, sin guiones. Validado con dígito verificador en @vep/business-rules.
+  cuit                   String
+  /// Celular normalizado a +549 + 10 dígitos, o null.
+  phone                  String?
+  preferredPaymentMethod PaymentMethod @map("preferred_payment_method")
+  /// Sin borrado físico: los clientes se desactivan.
+  isActive               Boolean       @default(true) @map("is_active")
+  createdAt              DateTime      @default(now()) @map("created_at")
+  updatedAt              DateTime      @updatedAt @map("updated_at")
+  organization           Organization  @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+
+  @@unique([organizationId, cuit])
+  @@index([organizationId, isActive])
+  @@map("clients")
 }

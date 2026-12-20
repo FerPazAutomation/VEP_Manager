@@ -16,6 +16,7 @@ function expectPrismaCode(error: unknown, code: string) {
 }
 
 beforeEach(async () => {
+  await db.client.deleteMany();
   await db.session.deleteMany();
   await db.membership.deleteMany();
   await db.user.deleteMany();
@@ -98,5 +99,55 @@ describe("sessions", () => {
     const { membership, session } = await createSession("hash-b");
     await db.membership.delete({ where: { id: membership.id } });
     expect(await db.session.findUnique({ where: { id: session.id } })).toBeNull();
+  });
+});
+
+describe("clients", () => {
+  async function createOrg(name: string) {
+    return db.organization.create({ data: { name } });
+  }
+
+  it("el mismo CUIT no puede repetirse dentro de un estudio", async () => {
+    const org = await createOrg("Org CUIT");
+    await db.client.create({
+      data: { organizationId: org.id, name: "Uno", cuit: "20123456786", preferredPaymentMethod: "QR" },
+    });
+    const error = await db.client
+      .create({
+        data: { organizationId: org.id, name: "Dos", cuit: "20123456786", preferredPaymentMethod: "PAGAR" },
+      })
+      .catch((e: unknown) => e);
+    expectPrismaCode(error, "P2002");
+  });
+
+  it("el mismo CUIT puede existir en otro estudio", async () => {
+    const [a, b] = await Promise.all([createOrg("Org A"), createOrg("Org B")]);
+    await db.client.create({
+      data: { organizationId: a.id, name: "De A", cuit: "20123456786", preferredPaymentMethod: "QR" },
+    });
+    const other = await db.client.create({
+      data: { organizationId: b.id, name: "De B", cuit: "20123456786", preferredPaymentMethod: "QR" },
+    });
+    expect(other.organizationId).toBe(b.id);
+  });
+
+  it("no se puede borrar una organización que tiene clientes", async () => {
+    const org = await createOrg("Org Con Clientes");
+    await db.client.create({
+      data: { organizationId: org.id, name: "Cliente", cuit: "20123456786", preferredPaymentMethod: "QR" },
+    });
+    const error = await db.organization.delete({ where: { id: org.id } }).catch((e: unknown) => e);
+    expectPrismaCode(error, "P2003");
+  });
+
+  it("la tabla de clientes no tiene columna de clave fiscal", async () => {
+    const columns = await db.$queryRaw<{ column_name: string }[]>`
+      SELECT column_name FROM information_schema.columns WHERE table_name = 'clients'
+    `;
+    const names = columns.map((c) => c.column_name);
+    expect(names).toEqual(
+      expect.arrayContaining(["id", "organization_id", "name", "cuit", "phone", "preferred_payment_method", "is_active"]),
+    );
+    expect(names.join(" ")).not.toMatch(/clave|fiscal|password|secret/i);
   });
 });

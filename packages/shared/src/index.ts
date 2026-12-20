@@ -30,15 +30,62 @@ export type OrganizationMembersResponse = {
   members: OrganizationMember[];
 };
 
+/** Medio de pago preferido (D-008). Debe coincidir con el enum PaymentMethod de Prisma. */
+export type PaymentMethod = "QR" | "PAGAR" | "PAGOMISCUENTAS";
+
+export type ClientStatusFilter = "active" | "inactive" | "all";
+
+/** Fila del listado: el CUIT viaja enmascarado. */
+export type ClientListItem = {
+  id: string;
+  name: string;
+  cuitMasked: string;
+  phone: string | null;
+  preferredPaymentMethod: PaymentMethod;
+  isActive: boolean;
+};
+
+export type ClientListResponse = {
+  clients: ClientListItem[];
+};
+
+/** Detalle para editar: único lugar donde viaja el CUIT completo (11 dígitos). */
+export type ClientDetail = {
+  id: string;
+  name: string;
+  cuit: string;
+  phone: string | null;
+  preferredPaymentMethod: PaymentMethod;
+  isActive: boolean;
+};
+
+export type CreateClientRequest = {
+  name: string;
+  cuit: string;
+  /** Opcional. Vacío o null = sin celular. */
+  phone?: string | null;
+  preferredPaymentMethod: PaymentMethod;
+};
+
+export type UpdateClientRequest = Partial<CreateClientRequest> & { isActive?: boolean };
+
+export type ClientField = "name" | "cuit" | "phone" | "preferredPaymentMethod" | "isActive";
+
 export type ApiErrorCode =
   | "INVALID_REQUEST"
   | "INVALID_CREDENTIALS"
   | "UNAUTHENTICATED"
   | "FORBIDDEN"
+  | "NOT_FOUND"
+  | "CLIENT_CUIT_TAKEN"
   | "CROSS_SITE_REQUEST"
   | "RATE_LIMITED";
 
 export type ApiErrorResponse = {
   error: ApiErrorCode;
   message: string;
+  /** Errores por campo de formulario, para mostrar junto a cada input. */
+  fieldErrors?: Partial<Record<string, string>>;
+  /** true si había cookie de sesión y ya no sirve (vencida, inactiva o revocada). */
+  sessionEnded?: boolean;
 };

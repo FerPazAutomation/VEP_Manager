@@ -8,6 +8,8 @@ import { getTestDatabaseUrl } from "./test-db.js";
  */
 export default function setup() {
   const packageRoot = fileURLToPath(new URL("../..", import.meta.url));
+  const repoRoot = fileURLToPath(new URL("../../../..", import.meta.url));
+  execSync("pnpm db:ensure-test", { cwd: repoRoot, stdio: "pipe" });
   execSync("pnpm exec prisma migrate deploy", {
     cwd: packageRoot,
     env: { ...process.env, DATABASE_URL: getTestDatabaseUrl() },
