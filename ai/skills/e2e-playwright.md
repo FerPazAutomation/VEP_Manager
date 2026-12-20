@@ -36,7 +36,8 @@ e2e/
 
 ## Evidencia
 - `trace: 'retain-on-failure'`, `screenshot: 'only-on-failure'`.
-- Carpetas de salida ignoradas por git (`test-results/`, `playwright-report/`, `playwright/.auth/`).
+- Carpetas de salida ignoradas por git (`e2e/test-results/`, `e2e/playwright-report/`, `e2e/playwright/.auth/`).
+- Los traces pueden incluir cookies de sesión de prueba: no publicarlos ni adjuntarlos fuera del equipo.
 
 ## Depurar
 - `pnpm test:e2e --ui` o `pnpm test:e2e --debug`.

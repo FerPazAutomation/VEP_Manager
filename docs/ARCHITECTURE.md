@@ -12,10 +12,10 @@
 | Módulo | Responsabilidad | Límite importante |
 |---|---|---|
 | `apps/web` | Panel Astro/React | Sin credenciales ni automatización directa |
-| `apps/api` | Auth interna, permisos, clientes, lotes | Sin sesiones largas de navegador |
+| `apps/api` | Auth interna, permisos y clientes | Sin sesiones largas de navegador |
 | `workers/arca` | Playwright aislado (futuro) | Un contexto por contribuyente |
 | `packages/database` | Prisma, migraciones, acceso a DB | Todo con tenant |
-| `packages/business-rules` | Reglas testeables (futuro) | No mezclar con selectores |
+| `packages/business-rules` | Validación de CUIT, celular, medios de pago y datos de cliente | Sin I/O; la usan API y web |
 | `packages/shared` | Tipos y contratos | Evitar lógica duplicada |
 | `ai/agents` | Roles de asistencia IA | La IA no opera ARCA sola |
 | `ai/skills` | Procedimientos reutilizables | Determinismo > improvisación |
@@ -28,7 +28,7 @@ Usuario → Web → API (autorización/permisos) → job → worker → servicio
 - Web: Astro + React
 - API: Fastify + TypeScript
 - DB: PostgreSQL 16 + Prisma
-- Tests: Vitest
+- Tests: Vitest (unit/API) + Playwright (E2E en `e2e/`, puertos 3101/4421, base `vep_manager_e2e`)
 - Tooling: pnpm workspaces, Docker Compose
 
 - Validación de entrada: Zod en endpoints
@@ -42,7 +42,10 @@ Pendiente cuando haga falta: BullMQ/Redis, worker Playwright.
 |---|---|
 | `/` | Redirige a `/bienvenida` |
 | `/login` | Formulario de ingreso; si ya hay sesión va a `/bienvenida` |
-| `/bienvenida` | Consulta `/api/auth/me`; sin sesión redirige a `/login?motivo=sesion` |
+| `/bienvenida` | Consulta `/api/auth/me`; sin sesión redirige a `/login`. Si había una sesión que ya no sirve, a `/login?motivo=sesion` |
+| `/clientes` | Listado con filtro Activos / Inactivos / Todos |
+| `/clientes/nuevo` | Alta de cliente |
+| `/clientes/editar?id=` | Edición, desactivar y reactivar |
 
 Las páginas no contienen datos: todo dato sale de la API, que es la que aplica sesión, tenant y rol. En desarrollo, `/api/*` se reenvía a la API (proxy de Vite en `astro.config.mjs`); al desplegar hará falta un reverse proxy equivalente en el mismo dominio.
 
@@ -55,6 +58,10 @@ Las páginas no contienen datos: todo dato sale de la API, que es la que aplica 
 | POST | `/auth/logout` | Público (idempotente) |
 | GET | `/auth/me` | Sesión válida |
 | GET | `/organization/members` | `ORG_ADMIN` del estudio de la sesión |
+| GET | `/clients` | Sesión válida; solo clientes del estudio |
+| GET | `/clients/:id` | Sesión válida; 404 si no existe o es de otro estudio |
+| POST | `/clients` | Sesión válida |
+| PATCH | `/clients/:id` | Sesión válida; 404 si es de otro estudio |
 
 ## No hacer
 - No ejecutar sesiones largas de navegador dentro de una petición HTTP.

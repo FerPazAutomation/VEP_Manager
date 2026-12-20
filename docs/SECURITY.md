@@ -14,10 +14,11 @@
 ## Auth interna del SaaS (Etapa 2, D-016)
 
 - Contraseñas del SaaS: hash scrypt (parámetros OWASP) con sal por usuario. Nunca en claro ni en logs.
-- Sesión: token aleatorio de 256 bits en cookie `vep_session` (`HttpOnly`, `SameSite=Lax`, `Secure` fuera de `APP_ENV=local`). En la base solo se guarda su SHA-256. Logout revoca en la base.
+- Sesión: token aleatorio de 256 bits en cookie `vep_session` (`HttpOnly`, `SameSite=Lax`, `Secure` fuera de `APP_ENV=local` y `APP_ENV=e2e`). En la base solo se guarda su SHA-256. Logout revoca en la base.
 - Vencimiento: se cierra tras **2 h sin actividad** (trámite largo, etc.) y, aun con actividad continua, a las **8 h** como máximo. La actividad se registra con una precisión de 1 minuto.
 - Cada login emite un token nuevo y revoca el anterior del mismo navegador.
 - Desactivar un usuario o quitarle la membresía corta sus sesiones en la siguiente petición.
+- Si la petición trae una cookie de sesión que ya no sirve, la API responde 401 con `sessionEnded` y borra la cookie. El panel muestra el aviso de sesión terminada. Sin cookie, el login no muestra ese aviso.
 - Login con error genérico (`INVALID_CREDENTIALS`) y tiempo similar exista o no el email.
 - Límite de 5 intentos de login por IP cada 15 minutos.
 - CSRF: `SameSite=Lax` más rechazo de `POST` con `Origin` distinto de `WEB_ORIGIN` o `Sec-Fetch-Site: cross-site`.
@@ -25,3 +26,17 @@
 - Respuestas de la API con `Cache-Control: no-store`. Errores 500 sin detalles internos.
 
 Pendiente antes de producción: configurar `trustProxy` según la infraestructura (si no, el límite por IP ve la IP del proxy), límite por cuenta además de por IP, recuperación de contraseña y MFA del SaaS.
+
+## Clientes (D-017)
+
+- Toda consulta de clientes filtra por `organizationId` de la sesión. Un id de otro estudio responde **404**, no 403.
+- El listado envía el CUIT enmascarado. El CUIT completo solo viaja en el detalle, para editar.
+- No se acepta `organizationId` en body ni query.
+- Datos de clientes: ficticios en tests y seed. No se loguea el CUIT completo.
+
+## E2E
+
+- Playwright usa la base `vep_manager_e2e` y puertos propios. La contraseña de la corrida vive solo en memoria.
+- `e2e/playwright/.auth/` guarda cookies de sesión de prueba: está en `.gitignore`.
+- `LOGIN_RATE_LIMIT_MAX` solo se respeta si `APP_ENV` es `e2e` o `test`. En producción y en local queda el tope de 5 / 15 min.
+- Los traces y reportes de Playwright pueden incluir cookies de sesión de prueba: quedan en la máquina y no se publican.

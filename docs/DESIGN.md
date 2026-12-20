@@ -24,5 +24,6 @@ Paleta inspirada en el look de referencia (estudio contable: navy + acento naran
 ## Alcance actual
 
 - Tokens en `apps/web/src/styles/tokens.css`; componentes base (panel, botón, campos, alertas) en `app.css`.
-- Pantallas: `/login` (panel blanco sobre navy, CTA naranja) y `/bienvenida` (estudio, saludo, rol y próximos módulos).
+- Pantallas: `/login`, `/bienvenida`, `/clientes` (tabla sobre panel blanco) y formularios de alta/edición.
+- Navegación: Inicio / Clientes en el encabezado.
 - Tipografía: por ahora la del sistema (`Segoe UI` / `system-ui`). Falta elegir la fuente definitiva.
