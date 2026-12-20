@@ -1,11 +1,25 @@
-import type { ApiErrorCode, ApiErrorResponse, AuthMeResponse, LoginRequest } from "@vep/shared";
+import type {
+  ApiErrorCode,
+  ApiErrorResponse,
+  AuthMeResponse,
+  ClientDetail,
+  ClientListResponse,
+  ClientStatusFilter,
+  CreateClientRequest,
+  LoginRequest,
+  UpdateClientRequest,
+} from "@vep/shared";
 
 /** Todas las llamadas pasan por el proxy del mismo origen (ver astro.config.mjs). */
 const API_BASE = "/api";
 
 export type ApiClientError = ApiErrorCode | "NETWORK_ERROR" | "UNEXPECTED";
 
-export type ApiResult<T> = { ok: true; data: T } | { ok: false; error: ApiClientError };
+export type FieldErrors = Partial<Record<string, string>>;
+
+export type ApiResult<T> =
+  | { ok: true; data: T }
+  | { ok: false; error: ApiClientError; fieldErrors?: FieldErrors; sessionEnded?: boolean };
 
 async function request<T>(path: string, init: RequestInit = {}): Promise<ApiResult<T>> {
   let response: Response;
@@ -23,7 +37,17 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<ApiResu
   if (response.ok) return { ok: true, data: (await response.json()) as T };
 
   const body = (await response.json().catch(() => null)) as Partial<ApiErrorResponse> | null;
-  return { ok: false, error: body?.error ?? "UNEXPECTED" };
+  return {
+    ok: false,
+    error: body?.error ?? "UNEXPECTED",
+    ...(body?.fieldErrors ? { fieldErrors: body.fieldErrors } : {}),
+    ...(body?.sessionEnded ? { sessionEnded: true } : {}),
+  };
+}
+
+/** Login sin aviso en la primera visita; con aviso si la sesión ya existía y dejó de servir. */
+export function loginRedirectPath(sessionEnded?: boolean): string {
+  return sessionEnded ? "/login?motivo=sesion" : "/login";
 }
 
 export function login(credentials: LoginRequest) {
@@ -41,13 +65,43 @@ export function logout() {
   return request<void>("/auth/logout", { method: "POST" });
 }
 
+export function listClients(status: ClientStatusFilter) {
+  return request<ClientListResponse>(`/clients?status=${status}`);
+}
+
+export function getClient(id: string) {
+  return request<ClientDetail>(`/clients/${encodeURIComponent(id)}`);
+}
+
+export function createClient(client: CreateClientRequest) {
+  return request<ClientDetail>("/clients", { method: "POST", body: JSON.stringify(client) });
+}
+
+export function updateClient(id: string, changes: UpdateClientRequest) {
+  return request<ClientDetail>(`/clients/${encodeURIComponent(id)}`, {
+    method: "PATCH",
+    body: JSON.stringify(changes),
+  });
+}
+
 const LOGIN_ERROR_MESSAGES: Partial<Record<ApiClientError, string>> = {
   INVALID_CREDENTIALS: "Email o contraseña incorrectos.",
   INVALID_REQUEST: "Completá email y contraseña.",
   RATE_LIMITED: "Demasiados intentos. Esperá 15 minutos y volvé a probar.",
-  NETWORK_ERROR: "No pudimos conectar con el servidor. Revisá que la API esté levantada.",
+  NETWORK_ERROR: "No pudimos conectar. Probá de nuevo en un momento.",
 };
 
 export function loginErrorMessage(error: ApiClientError): string {
   return LOGIN_ERROR_MESSAGES[error] ?? "Ocurrió un error inesperado. Probá de nuevo.";
+}
+
+const GENERIC_ERROR_MESSAGES: Partial<Record<ApiClientError, string>> = {
+  INVALID_REQUEST: "Revisá los datos marcados.",
+  NOT_FOUND: "No encontramos ese cliente. Puede que no exista o que sea de otro estudio.",
+  CLIENT_CUIT_TAKEN: "Ya hay un cliente con ese CUIT en el estudio.",
+  NETWORK_ERROR: "No pudimos conectar. Probá de nuevo en un momento.",
+};
+
+export function apiErrorMessage(error: ApiClientError): string {
+  return GENERIC_ERROR_MESSAGES[error] ?? "Ocurrió un error inesperado. Probá de nuevo.";
 }

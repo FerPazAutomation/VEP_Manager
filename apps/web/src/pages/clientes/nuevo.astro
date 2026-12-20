@@ -1,0 +1,10 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { ClientForm } from "../../components/ClientForm";
+---
+
+<BaseLayout title="Nuevo cliente">
+  <main class="shell">
+    <ClientForm mode="create" client:load />
+  </main>
+</BaseLayout>

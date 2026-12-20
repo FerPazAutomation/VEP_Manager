@@ -5,6 +5,10 @@ const apiTarget = process.env.API_PROXY_TARGET ?? "http://127.0.0.1:3001";
 
 export default defineConfig({
   integrations: [react()],
+  devToolbar: {
+    // Apagada por defecto: en una ventana baja tapa el botón Ingresar. Se puede prender con ASTRO_DEV_TOOLBAR=true.
+    enabled: process.env.ASTRO_DEV_TOOLBAR === "true",
+  },
   redirects: {
     "/": "/bienvenida",
   },

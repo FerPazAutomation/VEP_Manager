@@ -1,0 +1,10 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { ClientsList } from "../../components/ClientsList";
+---
+
+<BaseLayout title="Clientes">
+  <main class="shell">
+    <ClientsList client:load />
+  </main>
+</BaseLayout>

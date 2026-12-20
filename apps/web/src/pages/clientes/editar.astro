@@ -1,0 +1,11 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { ClientForm } from "../../components/ClientForm";
+// El id viaja como ?id=...: la página es estática y el dato lo trae el navegador desde la API.
+---
+
+<BaseLayout title="Editar cliente">
+  <main class="shell">
+    <ClientForm mode="edit" client:load />
+  </main>
+</BaseLayout>

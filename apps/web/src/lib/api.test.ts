@@ -1,5 +1,16 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { getMe, login, loginErrorMessage, logout } from "./api";
+import {
+  apiErrorMessage,
+  createClient,
+  getClient,
+  getMe,
+  listClients,
+  login,
+  loginErrorMessage,
+  loginRedirectPath,
+  logout,
+  updateClient,
+} from "./api";
 import { roleLabel } from "./roles";
 
 const ME = {
@@ -45,6 +56,14 @@ describe("cliente de API", () => {
     });
   });
 
+  it("si la sesión ya no sirve, el login muestra el aviso", async () => {
+    stubFetch(async () => json(401, { error: "UNAUTHENTICATED", message: "x", sessionEnded: true }));
+    expect(await getMe()).toEqual({ ok: false, error: "UNAUTHENTICATED", sessionEnded: true });
+    expect(loginRedirectPath(true)).toBe("/login?motivo=sesion");
+    expect(loginRedirectPath(false)).toBe("/login");
+    expect(loginRedirectPath()).toBe("/login");
+  });
+
   it("si la API no responde devuelve NETWORK_ERROR (no lanza)", async () => {
     stubFetch(async () => {
       throw new TypeError("fetch failed");
@@ -61,19 +80,58 @@ describe("cliente de API", () => {
     stubFetch(async () => new Response(null, { status: 204 }));
     expect(await logout()).toEqual({ ok: true, data: undefined });
   });
+
+  it("listClients pide el filtro de estado", async () => {
+    const fetchMock = stubFetch(async () => json(200, { clients: [] }));
+    await listClients("inactive");
+    expect(fetchMock.mock.calls[0][0]).toBe("/api/clients?status=inactive");
+  });
+
+  it("updateClient usa PATCH y escapa el id", async () => {
+    const fetchMock = stubFetch(async () => json(200, {}));
+    await updateClient("a/b", { isActive: false });
+    const [url, init] = fetchMock.mock.calls[0];
+    expect(url).toBe("/api/clients/a%2Fb");
+    expect(init).toMatchObject({ method: "PATCH", body: JSON.stringify({ isActive: false }) });
+  });
+
+  it("getClient escapa el id y traduce un 404", async () => {
+    const fetchMock = stubFetch(async () => json(404, { error: "NOT_FOUND", message: "x" }));
+    const result = await getClient("a/b");
+    expect(fetchMock.mock.calls[0][0]).toBe("/api/clients/a%2Fb");
+    expect(result).toEqual({ ok: false, error: "NOT_FOUND" });
+  });
+
+  it("devuelve los errores por campo de la API", async () => {
+    stubFetch(async () =>
+      json(409, { error: "CLIENT_CUIT_TAKEN", message: "x", fieldErrors: { cuit: "Ya hay un cliente con ese CUIT en el estudio." } }),
+    );
+    expect(await createClient({ name: "X", cuit: "20123456786", preferredPaymentMethod: "QR" })).toEqual({
+      ok: false,
+      error: "CLIENT_CUIT_TAKEN",
+      fieldErrors: { cuit: "Ya hay un cliente con ese CUIT en el estudio." },
+    });
+  });
 });
 
 describe("mensajes para la persona usuaria", () => {
   it.each([
     ["INVALID_CREDENTIALS", "Email o contraseña incorrectos."],
     ["RATE_LIMITED", "Demasiados intentos. Esperá 15 minutos y volvé a probar."],
-    ["NETWORK_ERROR", "No pudimos conectar con el servidor. Revisá que la API esté levantada."],
+    ["NETWORK_ERROR", "No pudimos conectar. Probá de nuevo en un momento."],
   ] as const)("%s → mensaje claro", (code, message) => {
     expect(loginErrorMessage(code)).toBe(message);
   });
 
   it("códigos no previstos caen en un mensaje genérico", () => {
     expect(loginErrorMessage("UNEXPECTED")).toBe("Ocurrió un error inesperado. Probá de nuevo.");
+  });
+
+  it.each([
+    ["NOT_FOUND", "No encontramos ese cliente. Puede que no exista o que sea de otro estudio."],
+    ["CLIENT_CUIT_TAKEN", "Ya hay un cliente con ese CUIT en el estudio."],
+  ] as const)("%s → mensaje de clientes", (code, message) => {
+    expect(apiErrorMessage(code)).toBe(message);
   });
 
   it("etiquetas de rol en castellano", () => {

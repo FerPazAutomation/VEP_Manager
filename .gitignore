@@ -4,8 +4,11 @@ dist/
 .env.*
 !.env.example
 playwright/.auth/
+**/playwright/.auth/
 test-results/
 playwright-report/
+e2e/test-results/
+e2e/playwright-report/
 coverage/
 .DS_Store
 Thumbs.db
