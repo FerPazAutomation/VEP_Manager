@@ -186,16 +186,25 @@ a {
   font-weight: 600;
   font-size: 0.9rem;
 }
-.field input {
+.field input,
+.field select {
   font: inherit;
   padding: 0.65rem 0.75rem;
   border: 1px solid #c9cedb;
   color: var(--vep-ink);
+  background: #fff;
 }
-.field input:focus-visible {
+.field input:focus-visible,
+.field select:focus-visible {
   outline: 2px solid var(--vep-accent);
   outline-offset: 1px;
   border-color: var(--vep-accent);
+}
+.button-ghost-ink {
+  background: transparent;
+  color: var(--vep-ink);
+  border: 1px solid #c9cedb;
+  padding: 0.35rem 0.7rem;
 }
 
 .button {

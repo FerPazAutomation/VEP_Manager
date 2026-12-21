@@ -2,11 +2,12 @@ import { useState } from "react";
 import type { AuthMeResponse } from "@vep/shared";
 import { logout } from "../lib/api";
 
-export type AppSection = "inicio" | "clientes";
+export type AppSection = "inicio" | "clientes" | "miembros";
 
-const NAV: { section: AppSection; href: string; label: string }[] = [
+const NAV: { section: AppSection; href: string; label: string; adminOnly?: boolean }[] = [
   { section: "inicio", href: "/bienvenida", label: "Inicio" },
   { section: "clientes", href: "/clientes", label: "Clientes" },
+  { section: "miembros", href: "/miembros", label: "Miembros", adminOnly: true },
 ];
 
 export function AppHeader({ me, current }: { me: AuthMeResponse; current: AppSection }) {
@@ -27,7 +28,7 @@ export function AppHeader({ me, current }: { me: AuthMeResponse; current: AppSec
         <strong>VEP Manager</strong>
       </a>
       <nav className="topnav" aria-label="Secciones">
-        {NAV.map((item) => (
+        {NAV.filter((item) => !item.adminOnly || me.role === "ORG_ADMIN").map((item) => (
           <a key={item.section} href={item.href} aria-current={item.section === current ? "page" : undefined}>
             {item.label}
           </a>

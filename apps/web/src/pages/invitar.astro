@@ -1,0 +1,35 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { AcceptInviteForm } from "../components/AcceptInviteForm";
+---
+
+<BaseLayout title="Aceptar invitación">
+  <main class="login">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true"><span>V</span>M</span>
+      <strong>VEP Manager</strong>
+    </div>
+    <div class="accent-line" aria-hidden="true"></div>
+
+    <div class="panel">
+      <h1>Sumate al estudio</h1>
+      <p class="muted">Vas a crear o usar tu usuario del panel. Acá nunca se piden claves fiscales.</p>
+      <AcceptInviteForm client:load />
+    </div>
+  </main>
+</BaseLayout>
+
+<style>
+  .login {
+    max-width: 26rem;
+    margin: 0 auto;
+    padding: 4rem 1.25rem;
+  }
+  h1 {
+    margin: 0 0 0.35rem;
+    font-size: 1.5rem;
+  }
+  .panel > p {
+    margin: 0 0 1.5rem;
+  }
+</style>

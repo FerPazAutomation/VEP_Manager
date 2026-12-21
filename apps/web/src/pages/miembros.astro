@@ -1,0 +1,10 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { MembersPanel } from "../components/MembersPanel";
+---
+
+<BaseLayout title="Miembros">
+  <main class="shell">
+    <MembersPanel client:load />
+  </main>
+</BaseLayout>

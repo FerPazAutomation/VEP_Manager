@@ -1,12 +1,18 @@
 import type {
   ApiErrorCode,
   ApiErrorResponse,
+  AcceptInvitationRequest,
   AuthMeResponse,
   ClientDetail,
   ClientListResponse,
   ClientStatusFilter,
   CreateClientRequest,
+  CreateInvitationRequest,
+  CreateInvitationResponse,
+  InvitationPreviewResponse,
   LoginRequest,
+  OrganizationInvitationsResponse,
+  OrganizationMembersResponse,
   UpdateClientRequest,
 } from "@vep/shared";
 
@@ -84,6 +90,36 @@ export function updateClient(id: string, changes: UpdateClientRequest) {
   });
 }
 
+export function listMembers() {
+  return request<OrganizationMembersResponse>("/organization/members");
+}
+
+export function listInvitations() {
+  return request<OrganizationInvitationsResponse>("/organization/invitations");
+}
+
+export function createInvitation(invitation: CreateInvitationRequest) {
+  return request<CreateInvitationResponse>("/organization/invitations", {
+    method: "POST",
+    body: JSON.stringify(invitation),
+  });
+}
+
+export function revokeInvitation(id: string) {
+  return request<void>(`/organization/invitations/${encodeURIComponent(id)}/revoke`, { method: "POST" });
+}
+
+export function getInvitationPreview(token: string) {
+  return request<InvitationPreviewResponse>(`/auth/invitations/${encodeURIComponent(token)}`);
+}
+
+export function acceptInvitation(payload: AcceptInvitationRequest) {
+  return request<AuthMeResponse>("/auth/invitations/accept", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
 const LOGIN_ERROR_MESSAGES: Partial<Record<ApiClientError, string>> = {
   INVALID_CREDENTIALS: "Email o contraseña incorrectos.",
   INVALID_REQUEST: "Completá email y contraseña.",
@@ -99,6 +135,10 @@ const GENERIC_ERROR_MESSAGES: Partial<Record<ApiClientError, string>> = {
   INVALID_REQUEST: "Revisá los datos marcados.",
   NOT_FOUND: "No encontramos ese cliente. Puede que no exista o que sea de otro estudio.",
   CLIENT_CUIT_TAKEN: "Ya hay un cliente con ese CUIT en el estudio.",
+  MEMBER_ALREADY: "Esa persona ya es miembro de este estudio.",
+  INVITATION_INVALID: "Esa invitación no es válida o ya no está disponible.",
+  FORBIDDEN: "No tenés permiso para esta acción.",
+  INVALID_CREDENTIALS: "Email o contraseña incorrectos.",
   NETWORK_ERROR: "No pudimos conectar. Probá de nuevo en un momento.",
 };
 

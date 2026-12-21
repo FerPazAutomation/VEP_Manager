@@ -42,6 +42,15 @@ export function WelcomePanel() {
               Ir a clientes
             </a>
           </article>
+          {me.role === "ORG_ADMIN" && (
+            <article className="panel card">
+              <h3>Miembros</h3>
+              <p className="muted">Invitá a la contadora u otras personas del estudio con un enlace de un solo uso.</p>
+              <a className="button" href="/miembros">
+                Ir a miembros
+              </a>
+            </article>
+          )}
         </div>
       </section>
 
