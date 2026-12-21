@@ -17,6 +17,7 @@ function expectPrismaCode(error: unknown, code: string) {
 
 beforeEach(async () => {
   await db.client.deleteMany();
+  await db.invitation.deleteMany();
   await db.session.deleteMany();
   await db.membership.deleteMany();
   await db.user.deleteMany();
@@ -149,5 +150,14 @@ describe("clients", () => {
       expect.arrayContaining(["id", "organization_id", "name", "cuit", "phone", "preferred_payment_method", "is_active"]),
     );
     expect(names.join(" ")).not.toMatch(/clave|fiscal|password|secret/i);
+  });
+
+  it("la tabla de invitaciones guarda solo el hash del token", async () => {
+    const columns = await db.$queryRaw<{ column_name: string }[]>`
+      SELECT column_name FROM information_schema.columns WHERE table_name = 'invitations'
+    `;
+    const names = columns.map((c) => c.column_name);
+    expect(names).toEqual(expect.arrayContaining(["token_hash", "email", "organization_id", "expires_at"]));
+    expect(names).not.toContain("token");
   });
 });

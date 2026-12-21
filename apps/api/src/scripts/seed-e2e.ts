@@ -47,6 +47,7 @@ const ORGS = [
 
 try {
   await prisma.client.deleteMany();
+  await prisma.invitation.deleteMany();
   await prisma.session.deleteMany();
   await prisma.membership.deleteMany();
   await prisma.user.deleteMany();

@@ -12,6 +12,7 @@ import {
 } from "./auth/auth-service.js";
 import { createGuards } from "./auth/guards.js";
 import { clientRoutes } from "./clients/client-routes.js";
+import { invitationRoutes } from "./organization/invitation-routes.js";
 import { organizationRoutes } from "./organization/organization-routes.js";
 import { createOriginCheck } from "./security/origin-check.js";
 import { cookieSecureForEnv } from "./security/runtime-env.js";
@@ -79,6 +80,13 @@ export async function buildApp(options: BuildAppOptions = {}) {
     loginRateLimit: options.loginRateLimit ?? { max: 5, timeWindow: 15 * 60 * 1000 },
   });
   await app.register(organizationRoutes, { db, guards });
+  await app.register(invitationRoutes, {
+    db,
+    guards,
+    authService,
+    cookieSecure,
+    acceptRateLimit: options.loginRateLimit ?? { max: 5, timeWindow: 15 * 60 * 1000 },
+  });
   await app.register(clientRoutes, { db, guards });
 
   return app;

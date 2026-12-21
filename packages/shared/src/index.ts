@@ -30,6 +30,47 @@ export type OrganizationMembersResponse = {
   members: OrganizationMember[];
 };
 
+export type InvitationStatus = "pending" | "expired";
+
+export type OrganizationInvitation = {
+  id: string;
+  email: string;
+  name: string;
+  role: MembershipRole;
+  status: InvitationStatus;
+  expiresAt: string;
+  createdAt: string;
+};
+
+export type OrganizationInvitationsResponse = {
+  invitations: OrganizationInvitation[];
+};
+
+export type CreateInvitationRequest = {
+  email: string;
+  name: string;
+  role: MembershipRole;
+};
+
+/** El token en claro viaja una sola vez, al crear la invitación. */
+export type CreateInvitationResponse = {
+  invitation: OrganizationInvitation;
+  token: string;
+};
+
+export type InvitationPreviewResponse = {
+  email: string;
+  name: string;
+  role: MembershipRole;
+  organizationName: string;
+  accountExists: boolean;
+};
+
+export type AcceptInvitationRequest = {
+  token: string;
+  password: string;
+};
+
 /** Medio de pago preferido (D-008). Debe coincidir con el enum PaymentMethod de Prisma. */
 export type PaymentMethod = "QR" | "PAGAR" | "PAGOMISCUENTAS";
 
@@ -78,6 +119,8 @@ export type ApiErrorCode =
   | "FORBIDDEN"
   | "NOT_FOUND"
   | "CLIENT_CUIT_TAKEN"
+  | "MEMBER_ALREADY"
+  | "INVITATION_INVALID"
   | "CROSS_SITE_REQUEST"
   | "RATE_LIMITED";
 

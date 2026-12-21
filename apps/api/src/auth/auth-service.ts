@@ -48,6 +48,20 @@ export function createAuthService(db: PrismaClient, options: AuthServiceOptions)
     const membership = user.memberships[0];
     if (!passwordOk || !user.isActive || !membership) return null;
 
+    return createSession(membership.id);
+  }
+
+  /** Abre sesión en una membresía concreta: al aceptar una invitación entra a ESE estudio. */
+  async function createSession(membershipId: string): Promise<LoginResult | null> {
+    const membership = await db.membership.findUnique({
+      where: { id: membershipId },
+      include: {
+        user: { select: { id: true, email: true, name: true, isActive: true } },
+        organization: { select: { id: true, name: true } },
+      },
+    });
+    if (!membership || !membership.user.isActive) return null;
+
     const token = generateSessionToken();
     const expiresAt = new Date(Date.now() + options.sessionTtlMs);
     const session = await db.session.create({
@@ -59,8 +73,8 @@ export function createAuthService(db: PrismaClient, options: AuthServiceOptions)
       expiresAt,
       context: {
         sessionId: session.id,
-        user: { id: user.id, email: user.email, name: user.name },
-        organization: { id: membership.organization.id, name: membership.organization.name },
+        user: { id: membership.user.id, email: membership.user.email, name: membership.user.name },
+        organization: membership.organization,
         role: membership.role,
       },
     };
@@ -112,7 +126,7 @@ export function createAuthService(db: PrismaClient, options: AuthServiceOptions)
     });
   }
 
-  return { login, resolveSession, logout };
+  return { login, createSession, resolveSession, logout };
 }
 
 export type AuthService = ReturnType<typeof createAuthService>;

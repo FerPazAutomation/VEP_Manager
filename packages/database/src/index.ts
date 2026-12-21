@@ -2,7 +2,7 @@ import { PrismaClient } from "@prisma/client";
 
 export { PrismaClient } from "@prisma/client";
 export { MembershipRole, PaymentMethod, Prisma } from "@prisma/client";
-export type { Client, Membership, Organization, Session, User } from "@prisma/client";
+export type { Client, Invitation, Membership, Organization, Session, User } from "@prisma/client";
 
 const globalForPrisma = globalThis as unknown as {
   prisma?: PrismaClient;
