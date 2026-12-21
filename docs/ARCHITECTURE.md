@@ -46,6 +46,8 @@ Pendiente cuando haga falta: BullMQ/Redis, worker Playwright.
 | `/clientes` | Listado con filtro Activos / Inactivos / Todos |
 | `/clientes/nuevo` | Alta de cliente |
 | `/clientes/editar?id=` | Edición, desactivar y reactivar |
+| `/miembros` | Solo `ORG_ADMIN`: equipo, invitaciones y alta por enlace |
+| `/invitar?token=` | Aceptar invitación y crear o confirmar la contraseña del panel |
 
 Las páginas no contienen datos: todo dato sale de la API, que es la que aplica sesión, tenant y rol. En desarrollo, `/api/*` se reenvía a la API (proxy de Vite en `astro.config.mjs`); al desplegar hará falta un reverse proxy equivalente en el mismo dominio.
 
@@ -58,6 +60,11 @@ Las páginas no contienen datos: todo dato sale de la API, que es la que aplica 
 | POST | `/auth/logout` | Público (idempotente) |
 | GET | `/auth/me` | Sesión válida |
 | GET | `/organization/members` | `ORG_ADMIN` del estudio de la sesión |
+| GET | `/organization/invitations` | `ORG_ADMIN`; invitaciones pendientes o vencidas |
+| POST | `/organization/invitations` | `ORG_ADMIN`; devuelve el token una sola vez |
+| POST | `/organization/invitations/:id/revoke` | `ORG_ADMIN`; 404 si es de otro estudio |
+| GET | `/auth/invitations/:token` | Público; datos mínimos para aceptar |
+| POST | `/auth/invitations/accept` | Público (con límite de intentos) |
 | GET | `/clients` | Sesión válida; solo clientes del estudio |
 | GET | `/clients/:id` | Sesión válida; 404 si no existe o es de otro estudio |
 | POST | `/clients` | Sesión válida |

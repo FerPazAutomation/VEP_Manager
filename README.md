@@ -3,7 +3,7 @@
 Repositorio de trabajo para el MVP de VEP Manager.
 
 ## Estado
-Etapa 2 (panel sin ARCA) en curso: login interno, estudios con roles, bienvenida y ABM de clientes con medio de pago preferido. Todo con datos ficticios.
+Etapa 2 (panel sin ARCA) en curso: login interno, estudios con roles, bienvenida, ABM de clientes e invitaciones de miembros. Todo con datos ficticios.
 
 **Todavía no** hay importación de Excel, automatización ARCA/CCMA ni generación de VEP/QR. No ingresar credenciales reales ni claves fiscales.
 
@@ -69,7 +69,7 @@ pnpm db:seed:demo
 
 Crea dos estudios ficticios con un admin, contadoras y clientes de prueba. Muestra contraseñas aleatorias **una sola vez**: volver a correrlo las rota y cierra sus sesiones.
 
-Recorrido de demo (datos ficticios): login → bienvenida → Clientes → alta → cambiar medio de pago → desactivar y reactivar. No pegues las contraseñas del seed en el repo ni en tickets.
+Recorrido de demo (datos ficticios): login → bienvenida → Clientes → alta → cambiar medio de pago → desactivar y reactivar. El admin también puede ir a Miembros, crear una invitación y copiar el enlace. No pegues las contraseñas del seed en el repo ni en tickets.
 
 `pnpm test` necesita Postgres levantado (`pnpm db:up`). Los tests de integración usan `vep_manager_test` (`DATABASE_URL_TEST`). `pnpm test:e2e` usa `vep_manager_e2e` (`DATABASE_URL_E2E`) y no toca la base de desarrollo. No apuntes esas variables a bases con datos reales.
 

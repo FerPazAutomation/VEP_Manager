@@ -9,6 +9,7 @@ Lista de entidades previstas (manual previo + discovery).
 | `memberships` | Usuario ↔ organización ↔ rol (`ORG_ADMIN` / `ACCOUNTANT`), única por par | Prisma |
 | `sessions` | Sesión del SaaS colgada de una membresía; guarda solo el hash del token, vencimiento absoluto y última actividad | Prisma |
 | `clients` | Contribuyentes del estudio (`organization_id`, nombre, CUIT, celular, medio de pago preferido, `is_active`) | Prisma |
+| `invitations` | Invitación a un estudio: email, rol, hash del token, vencimiento, aceptación o revocación | Prisma |
 | `client_authorizations` | Mecanismo autorizado para operar | Pendiente |
 | `client_payment_preferences` | Cubierto por `clients.preferred_payment_method` (D-008); tabla aparte no hace falta en el MVP | Incluido en `clients` |
 | `tax_periods` | Períodos consultados | Pendiente |

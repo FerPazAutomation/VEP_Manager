@@ -40,3 +40,10 @@ Pendiente antes de producción: configurar `trustProxy` según la infraestructur
 - `e2e/playwright/.auth/` guarda cookies de sesión de prueba: está en `.gitignore`.
 - `LOGIN_RATE_LIMIT_MAX` solo se respeta si `APP_ENV` es `e2e` o `test`. En producción y en local queda el tope de 5 / 15 min.
 - Los traces y reportes de Playwright pueden incluir cookies de sesión de prueba: quedan en la máquina y no se publican.
+
+## Invitaciones (D-020)
+
+- Solo `ORG_ADMIN` crea o revoca invitaciones del estudio de la sesión.
+- El token es aleatorio de 256 bits; en la base solo queda su SHA-256. El enlace se muestra una vez.
+- Una invitación vence a los 7 días, se usa una sola vez y se puede revocar.
+- Aceptar abre sesión en el estudio que invitó. No se piden claves fiscales.
