@@ -31,6 +31,8 @@ Lista de entidades previstas (manual previo + discovery).
 - El tenant activo de una petición sale de la sesión (`sessions.membership_id`), nunca de un parámetro enviado por el navegador.
 - No se puede borrar una organización con miembros (`Restrict`). Quitar una membresía elimina sus sesiones (`Cascade`).
 - Roles por organización. No existe todavía un rol global de plataforma.
-- CUIT: 11 dígitos, único **por estudio** (`@@unique([organizationId, cuit])`). El mismo CUIT puede existir en otro estudio.
+- CUIT: 11 dígitos, único **por estudio** (`@@unique([organizationId, cuit])`). El mismo CUIT puede existir en otro estudio. ARCA rechaza un CUIT incorrecto (D-017); el panel valida el dígito verificador.
+- El Excel de importación trae `CLIENTE`, `CUIT`, `MEDIO DE PAGO` y `TELEFONO`. `CLAVE` es opcional: si viene, se ignora y no hay columna ni tabla de claves fiscales (D-010, D-026, D-027).
+- Importación: si el CUIT ya existe en el estudio, se actualizan nombre, medio de pago y, si vino informado, el celular. El celular vacío en una actualización no borra el que ya estaba. Un cliente inactivo se actualiza y sigue inactivo.
 - Clientes: no hay borrado físico; se desactivan (`is_active = false`).
 - Nunca hay columna de clave fiscal.

@@ -2,7 +2,7 @@ import { expect, test } from "../src/fixtures";
 import { ROLES_WITH_SAVED_SESSION, USERS } from "../src/data/users";
 import { getSessionCookie, storageStatePath } from "../src/helpers/session";
 
-const UPCOMING_MODULES = ["Importar Excel", "Lote del mes", "Seguimiento"];
+const UPCOMING_MODULES = ["Lote del mes", "Seguimiento"];
 
 for (const key of ROLES_WITH_SAVED_SESSION) {
   const user = USERS[key];

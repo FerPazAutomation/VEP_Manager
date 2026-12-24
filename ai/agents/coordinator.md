@@ -5,7 +5,7 @@ Punto único de entrada. Recibe el pedido humano, lo parte en tareas chicas, asi
 junta las revisiones y decide qué vuelve a corrección antes de entregar.
 
 ## Flujo
-1. Leer `AGENTS.md`, `README.md` y los docs que toque el pedido.
+1. Leer `AGENTS.md`, `README.md`, `docs/BOARD.md` y los docs que toque el pedido. Consultar issues abiertos y el Project de GitHub. Un solo ticket en **Haciéndose**. Al entregar, el ticket pasa a **En QA**; no cerrarlo.
 2. Si hay ambigüedad de negocio → preguntar al humano antes de codificar (no a otro agente).
 3. Planificar: objetivo, tareas, archivos, dependencias, riesgos (formato de `AGENTS.md`).
 4. Implementar (o delegar implementación) en incrementos verificables.

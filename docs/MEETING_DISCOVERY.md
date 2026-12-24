@@ -91,13 +91,89 @@ N4: Buscar una forma que una vez que se generen los QR o VEP, se envien automati
 - Regla consulta/generación. → D-003
 - Preferencia QR/VEP y red exacta (Red Link ya confirmado para Pago Link). → D-004 / D-008 / D-013
 - Aprobación automática, manual o híbrida. → D-005 (lote con confirmación humana)
-- Mecanismo autorizado de acceso. → D-006 (sigue bloqueante de producto)
+- Mecanismo autorizado de acceso. → D-006 (sigue bloqueante de producto) y D-025 (la contadora rechazó la delegación a su CUIT)
 - Tratamiento de casos inciertos y duplicados. → D-012
 
 ## Aclaraciones posteriores a la reunión (2026-12-18)
 
 - Generación habilitada desde el **día 1 calendario** del mes (D-002).
 - Regenerar varias veces no rompe el portal; el impacto del pago demora (D-012).
-- Estados de producto deseados: enviado por WhatsApp; **PAGADO (pendiente de impacto)** cuando el cliente avisa que pagó (D-011).
+- Estados de producto deseados: enviado por WhatsApp; **PAGADO (pendiente de impacto)** cuando el cliente avisa que pagó (D-011). El 2026-12-21 la contadora bajó la prioridad de marcar el pago: ver seguimiento más abajo.
 - Medios usados en pantalla: Pago con QR, PAGAR (Red Link), PagoMisCuentas (Banelco). Otros medios no se usan (D-008).
 - D-006: el proceso actual no usa delegación; el producto igual requiere validar acceso autorizado antes de automatizar ARCA. No registrar ni importar claves fiscales.
+
+## Seguimiento con la contadora (2026-12-21)
+
+Fuente: respuestas por WhatsApp de la contadora (Aldi) y tres capturas que envió. Las capturas **no** se guardan en el repo: tienen nombre, CUIT, N° de VEP e importes. Abajo solo queda la descripción sanitizada.
+
+### Afippi
+
+- El sitio es [afippi.com](https://afippi.com/).
+- Ella **no** lo usa. Lo usa un compañero y lo promociona una contadora conocida.
+- Recuerda accesos de consulta (comprobantes, deuda, CCMA, reportes y el resto del menú de la ficha). Dice que **no genera VEP**.
+- El día 1 del mes sigue entrando cliente por cliente a CCMA para generar.
+
+Captura 1 (menú de Afippi, foto de pantalla): ficha con **Datos de ARCA** (CCMA, Convenio Multilateral, Domicilio Fiscal Electrónico, Mis Comprobantes, Mis Facilidades, Mis Retenciones, Monotributo, Sistema de Cuentas Tributarias, Sistema Registral) y **Herramientas** (Ingresar a ARCA, Análisis Monotributo, Reportes). Encaja con un panel de consulta. No demuestra generación de VEP.
+
+El demo de la home de Afippi muestra generación de VEP y borradores de Gmail. Eso sigue siendo material comercial. La observación de ella, y la documentación técnica de Afippi, siguen describiendo consulta.
+
+### Qué le lleva tiempo
+
+- Lo más pesado: **ingresar a ARCA y generar** el VEP/QR.
+- Mandar por WhatsApp es rápido. Inicia una conversación personal; esa charla **no** se automatiza.
+- Sí le sirve que el sistema **envíe el QR o el PDF**. Después ella sigue la conversación sobre ese envío.
+
+Orden de importancia (1 = más importante):
+
+1. Generar QR o VEP según el medio de cada cliente.
+2. Mandar el QR/PDF por WhatsApp.
+3. Saber a quién ya se le envió.
+4. Marcar quién avisó que pagó. Poco relevante ahora.
+5. Ver al mes siguiente si impactó en ARCA. Poco relevante ahora.
+6. Ver la deuda del mes de todos. Poco relevante ahora.
+
+Si se puede armar el envío solo por WhatsApp, para ella sería ideal.
+
+### Acceso
+
+- Los clientes no delegan. Entra con la clave del cliente.
+- **No** quiere pedir delegación de CCMA a su CUIT: lo ve como un lío y no quiere clientes vinculados a su CUIT.
+- Si un cliente no delega, usa la clave del cliente.
+- Respondió “se carga una sola vez el CUIT y la clave del cliente”. En la reunión del 18/12 el flujo mensual era ingresar al portal de cada cliente. El 2026-12-22 aclaró el alta en Afippi: CUIT + clave una vez, y después consulta sin entrar a ARCA. Su generación mensual de VEP sigue siendo cliente por cliente en CCMA.
+
+D-006 sigue bloqueante: el producto no guarda claves fiscales y la delegación, para este estudio, quedó descartada por ella.
+
+### Datos y lote
+
+- Puede armar el Excel como haga falta, **sin** columna de clave.
+- Hoy el Excel tiene otros regímenes; puede filtrar y dejar solo monotributo/CCMA.
+- Si el CUIT no está bien, ARCA da error y no lo toma. No confirmó el algoritmo del dígito verificador; el panel sigue validando módulo 11.
+
+### Envío por WhatsApp (capturas 2 y 3)
+
+**QR.** Reenvía la captura del QR más un texto con nombre, N° de VEP, CUIT e importe. En el mensaje aclara el **vencimiento de la cuota**, porque al generar el VEP esa fecha no aparece.
+
+**PAGAR (Red Link) o PagoMisCuentas (Banelco).** Descarga el PDF del detalle del VEP y lo envía con monto y fecha de vencimiento. El PDF es la constancia de que el VEP quedó generado.
+
+Campos vistos en el PDF, sin copiar datos reales: título Volante Electrónico de Pago; aviso de pendiente de pago y expiración a 25 días; N° VEP; organismo ARCA; tipo de pago de monotributo mensual; descripción reducida; CUIT; concepto y subconcepto; período; fecha y hora de generación; día de expiración del volante; importes por impuesto (en el caso observado, 20, 21 y 24) e importe total; link de la entidad de pago.
+
+Dos fechas distintas, no mezclarlas:
+
+- **Vencimiento de la cuota** que ella informa al cliente: día 20 del mes; si no es hábil, el primer día hábil siguiente. Coincide con la ayuda pública de ARCA de pagos de monotributo. En el producto falta definir el calendario de feriados.
+- **Expiración del VEP** que muestra el PDF: el volante vence a los 25 días de generado. Esa fecha no reemplaza el vencimiento de la cuota.
+
+Cuando el cliente dice “ya pagué”, hoy **no hace nada** con ese aviso.
+
+## Prueba de Afippi por la contadora (2026-12-22)
+
+Fuente: mensaje y audio de Aldi, más dos capturas del alta de cliente. Las capturas **no** se guardan en el repo: una muestra CUIT, nombre y el email de la cuenta. Abajo solo queda la descripción sanitizada.
+
+- Se creó una cuenta propia en Afippi. Le pareció buena la app.
+- Alta observada: carga el CUIT, la app trae datos del contribuyente, pide la clave fiscal, la oculta y sincroniza información de ARCA.
+- En pantalla la clave figura como encriptada. El texto de la app dice que la usa para confirmar el acceso y sincronizar en solo lectura.
+- Plan que ella vio: cubre hasta 30 clientes; después cobran por cada cliente extra. El precio exacto no se registró.
+- Según su audio, Afippi le muestra, sin entrar a ARCA: deuda, cuenta corriente, sistema de cuentas, planes de pago y cuotas pendientes, ventas y compras del mes, proporción ventas/compras, y presentación de declaraciones juradas (también a nivel anual).
+- Confirmó de nuevo: **Afippi no genera VEP**.
+- Su opinión: hoy no conoce un sistema que cubra la necesidad de generar los VEP/QR del lote mensual.
+
+Esto cierra D-021 con uso propio, no solo de un compañero. No cambia D-006 ni D-010: VEP Manager sigue sin pedir ni guardar claves fiscales. Consultar deuda o comprobantes no reemplaza el trabajo del día 1, que es generar y enviar el instrumento de pago.

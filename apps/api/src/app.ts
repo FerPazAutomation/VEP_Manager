@@ -11,6 +11,7 @@ import {
   DEFAULT_SESSION_TTL_MS,
 } from "./auth/auth-service.js";
 import { createGuards } from "./auth/guards.js";
+import { clientImportRoutes } from "./clients/client-import-routes.js";
 import { clientRoutes } from "./clients/client-routes.js";
 import { invitationRoutes } from "./organization/invitation-routes.js";
 import { organizationRoutes } from "./organization/organization-routes.js";
@@ -88,6 +89,7 @@ export async function buildApp(options: BuildAppOptions = {}) {
     acceptRateLimit: options.loginRateLimit ?? { max: 5, timeWindow: 15 * 60 * 1000 },
   });
   await app.register(clientRoutes, { db, guards });
+  await app.register(clientImportRoutes, { db, guards });
 
   return app;
 }

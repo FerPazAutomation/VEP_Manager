@@ -4,6 +4,7 @@ import type { ClientListItem, ClientStatusFilter } from "@vep/shared";
 import { apiErrorMessage, listClients, loginRedirectPath } from "../lib/api";
 import { useSession } from "../lib/use-session";
 import { AppHeader, SessionPending } from "./AppHeader";
+import { ClientImport } from "./ClientImport";
 
 const FILTERS: { value: ClientStatusFilter; label: string }[] = [
   { value: "active", label: "Activos" },
@@ -27,6 +28,7 @@ export function ClientsList() {
   const [filter, setFilter] = useState<ClientStatusFilter>("active");
   const [list, setList] = useState<ListState>({ status: "loading" });
   const [notice, setNotice] = useState<string | null>(null);
+  const [reloadToken, setReloadToken] = useState(0);
 
   useEffect(() => {
     const aviso = new URLSearchParams(window.location.search).get("aviso");
@@ -47,7 +49,7 @@ export function ClientsList() {
     return () => {
       cancelled = true;
     };
-  }, [session.status, filter]);
+  }, [session.status, filter, reloadToken]);
 
   if (session.status !== "ready") return <SessionPending state={session} />;
 
@@ -71,6 +73,8 @@ export function ClientsList() {
           {notice}
         </p>
       )}
+
+      <ClientImport onImported={() => setReloadToken((n) => n + 1)} />
 
       <div className="filters" role="group" aria-label="Filtrar por estado">
         {FILTERS.map((f) => (

@@ -4,6 +4,7 @@ import type {
   AcceptInvitationRequest,
   AuthMeResponse,
   ClientDetail,
+  ClientImportResponse,
   ClientListResponse,
   ClientStatusFilter,
   CreateClientRequest,
@@ -25,15 +26,16 @@ export type FieldErrors = Partial<Record<string, string>>;
 
 export type ApiResult<T> =
   | { ok: true; data: T }
-  | { ok: false; error: ApiClientError; fieldErrors?: FieldErrors; sessionEnded?: boolean };
+  | { ok: false; error: ApiClientError; fieldErrors?: FieldErrors; sessionEnded?: boolean; message?: string };
 
 async function request<T>(path: string, init: RequestInit = {}): Promise<ApiResult<T>> {
   let response: Response;
   try {
+    const jsonBody = typeof init.body === "string";
     response = await fetch(`${API_BASE}${path}`, {
       ...init,
       credentials: "same-origin",
-      headers: init.body ? { "content-type": "application/json", ...init.headers } : init.headers,
+      headers: jsonBody ? { "content-type": "application/json", ...init.headers } : init.headers,
     });
   } catch {
     return { ok: false, error: "NETWORK_ERROR" };
@@ -48,6 +50,7 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<ApiResu
     error: body?.error ?? "UNEXPECTED",
     ...(body?.fieldErrors ? { fieldErrors: body.fieldErrors } : {}),
     ...(body?.sessionEnded ? { sessionEnded: true } : {}),
+    ...(body?.error === "INVALID_IMPORT_FILE" && body.message ? { message: body.message } : {}),
   };
 }
 
@@ -88,6 +91,12 @@ export function updateClient(id: string, changes: UpdateClientRequest) {
     method: "PATCH",
     body: JSON.stringify(changes),
   });
+}
+
+export function importClients(file: File) {
+  const body = new FormData();
+  body.append("file", file);
+  return request<ClientImportResponse>("/clients/import", { method: "POST", body });
 }
 
 export function listMembers() {
@@ -133,6 +142,7 @@ export function loginErrorMessage(error: ApiClientError): string {
 
 const GENERIC_ERROR_MESSAGES: Partial<Record<ApiClientError, string>> = {
   INVALID_REQUEST: "Revisá los datos marcados.",
+  INVALID_IMPORT_FILE: "No pudimos importar ese archivo. Revisá que sea la plantilla .xlsx de VEP Manager.",
   NOT_FOUND: "No encontramos ese cliente. Puede que no exista o que sea de otro estudio.",
   CLIENT_CUIT_TAKEN: "Ya hay un cliente con ese CUIT en el estudio.",
   MEMBER_ALREADY: "Esa persona ya es miembro de este estudio.",

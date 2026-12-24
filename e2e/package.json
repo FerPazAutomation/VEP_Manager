@@ -10,9 +10,10 @@
   },
   "devDependencies": {
     "@playwright/test": "^1.66.1",
+    "@types/node": "^22.20.8",
     "@vep/business-rules": "workspace:*",
     "@vep/shared": "workspace:*",
-    "@types/node": "^22.20.8",
+    "exceljs": "^4.4.0",
     "typescript": "^5.9.3"
   }
 }

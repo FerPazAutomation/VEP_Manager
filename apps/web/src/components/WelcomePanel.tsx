@@ -3,7 +3,6 @@ import { useSession } from "../lib/use-session";
 import { AppHeader, SessionPending } from "./AppHeader";
 
 const UPCOMING = [
-  { title: "Importar Excel", text: "Cargar el listado del estudio de una vez (sin claves fiscales)." },
   { title: "Lote del mes", text: "Revisar la lista cliente + medio de pago y confirmar antes de procesar." },
   { title: "Seguimiento", text: "Ver qué se generó, qué se envió y marcar PAGADO (pendiente de impacto)." },
 ];
@@ -36,7 +35,7 @@ export function WelcomePanel() {
           <article className="panel card">
             <h3>Clientes</h3>
             <p className="muted">
-              Alta y edición de clientes, CUIT, celular y medio de pago preferido. Este panel todavía no genera VEP ni QR.
+              Alta, edición e importación desde Excel. CUIT, celular y medio de pago preferido. Este panel todavía no genera VEP ni QR.
             </p>
             <a className="button" href="/clientes">
               Ir a clientes

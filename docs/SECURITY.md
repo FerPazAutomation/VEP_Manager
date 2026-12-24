@@ -1,7 +1,9 @@
 # Seguridad — requisitos iniciales
 
 - La clave fiscal es personal e intransferible. No almacenar contraseñas fiscales como diseño del producto.
-- Investigar delegación formal de servicios ARCA y alcance de permisos necesarios.
+- La delegación formal de servicios ARCA se investigó como camino posible. El 2026-12-21 la contadora la rechazó para su estudio: no quiere clientes vinculados a su CUIT (D-025). Eso no habilita guardar claves.
+- Afippi, según la prueba de la contadora el 2026-12-22, pide y guarda la clave fiscal del cliente para sincronizar en solo lectura (D-021). Ese modelo no se adopta en VEP Manager.
+- Cualquier acceso futuro (incluida una sesión asistida) requiere validar autorización y términos antes de automatizar. D-006 sigue bloqueante.
 - No eludir CAPTCHA, MFA ni desafíos de autenticación.
 - Pausar para intervención humana cuando se requiera.
 - No usar credenciales reales en CI ni en ambientes de desarrollo.
@@ -33,6 +35,7 @@ Pendiente antes de producción: configurar `trustProxy` según la infraestructur
 - El listado envía el CUIT enmascarado. El CUIT completo solo viaja en el detalle, para editar.
 - No se acepta `organizationId` en body ni query.
 - Datos de clientes: ficticios en tests y seed. No se loguea el CUIT completo.
+- Importación Excel: la columna `CLAVE`, si viene, no se lee como dato de negocio, no se persiste, no se loguea y no vuelve en la respuesta. El archivo no se guarda en disco del servidor.
 
 ## E2E
 

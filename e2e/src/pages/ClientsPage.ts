@@ -9,6 +9,10 @@ export class ClientsPage {
   readonly notice: Locator;
   readonly emptyMessage: Locator;
   readonly loadingMessage: Locator;
+  readonly importFile: Locator;
+  readonly importButton: Locator;
+  readonly importSummary: Locator;
+  readonly templateLink: Locator;
 
   constructor(private readonly page: Page) {
     this.heading = page.getByRole("heading", { level: 1, name: "Clientes" });
@@ -17,6 +21,10 @@ export class ClientsPage {
     this.notice = page.getByRole("status");
     this.emptyMessage = page.getByText(/No hay clientes|Todavía no hay clientes/);
     this.loadingMessage = page.getByText("Cargando clientes…");
+    this.importFile = page.getByLabel("Archivo Excel (.xlsx)");
+    this.importButton = page.getByRole("button", { name: "Importar clientes" });
+    this.importSummary = page.getByRole("heading", { name: "Resultado de la importación" });
+    this.templateLink = page.getByRole("link", { name: "Descargar plantilla de ejemplo" });
   }
 
   async goto() {
@@ -55,5 +63,15 @@ export class ClientsPage {
 
   async openEdit(name: string) {
     await this.row(name).getByRole("link", { name: `Editar ${name}` }).click();
+  }
+
+  async importExcel(filePath: string) {
+    await this.importFile.setInputFiles(filePath);
+    await Promise.all([
+      this.page.waitForResponse(
+        (response) => response.url().includes("/api/clients/import") && response.request().method() === "POST",
+      ),
+      this.importButton.click(),
+    ]);
   }
 }

@@ -15,7 +15,7 @@
 | `apps/api` | Auth interna, permisos y clientes | Sin sesiones largas de navegador |
 | `workers/arca` | Playwright aislado (futuro) | Un contexto por contribuyente |
 | `packages/database` | Prisma, migraciones, acceso a DB | Todo con tenant |
-| `packages/business-rules` | Validación de CUIT, celular, medios de pago y datos de cliente | Sin I/O; la usan API y web |
+| `packages/business-rules` | Validación de CUIT, celular, medios de pago, datos de cliente y filas del Excel | Sin I/O; la usan API y web |
 | `packages/shared` | Tipos y contratos | Evitar lógica duplicada |
 | `ai/agents` | Roles de asistencia IA | La IA no opera ARCA sola |
 | `ai/skills` | Procedimientos reutilizables | Determinismo > improvisación |
@@ -43,7 +43,7 @@ Pendiente cuando haga falta: BullMQ/Redis, worker Playwright.
 | `/` | Redirige a `/bienvenida` |
 | `/login` | Formulario de ingreso; si ya hay sesión va a `/bienvenida` |
 | `/bienvenida` | Consulta `/api/auth/me`; sin sesión redirige a `/login`. Si había una sesión que ya no sirve, a `/login?motivo=sesion` |
-| `/clientes` | Listado con filtro Activos / Inactivos / Todos |
+| `/clientes` | Listado con filtro Activos / Inactivos / Todos, e importación de Excel `.xlsx` |
 | `/clientes/nuevo` | Alta de cliente |
 | `/clientes/editar?id=` | Edición, desactivar y reactivar |
 | `/miembros` | Solo `ORG_ADMIN`: equipo, invitaciones y alta por enlace |
@@ -68,6 +68,7 @@ Las páginas no contienen datos: todo dato sale de la API, que es la que aplica 
 | GET | `/clients` | Sesión válida; solo clientes del estudio |
 | GET | `/clients/:id` | Sesión válida; 404 si no existe o es de otro estudio |
 | POST | `/clients` | Sesión válida |
+| POST | `/clients/import` | Sesión válida; `.xlsx` del estudio de la sesión. Ignora `CLAVE` |
 | PATCH | `/clients/:id` | Sesión válida; 404 si es de otro estudio |
 
 ## No hacer

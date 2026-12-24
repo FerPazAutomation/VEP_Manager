@@ -9,6 +9,8 @@
 - Definir cuándo se consulta y cuándo se genera.
 - Definir si requiere aprobación humana.
 
+**Estado 2026-12-22:** el flujo de generación y el contenido del WhatsApp están descriptos. La contadora probó Afippi: consulta datos de ARCA con CUIT + clave guardada, y **no genera VEP** (D-021). Rechazó delegar servicios a su CUIT (D-025). D-006 sigue abierto: falta un acceso autorizado que no guarde claves. El calendario de feriados del vencimiento (D-024) y el canal automático de WhatsApp siguen pendientes.
+
 **Salida:** flujo validado por la contadora, reglas pendientes identificadas y casos de prueba.
 
 ## Etapa 1 — Fundaciones
@@ -24,6 +26,8 @@
 - Preferencias de pago.
 - Dashboard de lotes simulado.
 - Auditoría básica.
+- Importar Excel ficticio sin persistir claves (D-010, D-026, D-027): implementado, pendiente de QA.
+- Siguiente: dashboard de lotes simulado y auditoría básica.
 
 ## Etapa 3 — Consulta supervisada
 - Diseñar acceso autorizado.

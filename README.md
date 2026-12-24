@@ -3,9 +3,11 @@
 Repositorio de trabajo para el MVP de VEP Manager.
 
 ## Estado
-Etapa 2 (panel sin ARCA) en curso: login interno, estudios con roles, bienvenida, ABM de clientes e invitaciones de miembros. Todo con datos ficticios.
+Etapa 2 (panel sin ARCA) en curso: login interno, estudios con roles, bienvenida, ABM de clientes, invitaciones de miembros e importación de clientes desde Excel. Todo con datos ficticios.
 
-**Todavía no** hay importación de Excel, automatización ARCA/CCMA ni generación de VEP/QR. No ingresar credenciales reales ni claves fiscales.
+**Todavía no** hay automatización ARCA/CCMA ni generación de VEP/QR. No ingresar credenciales reales ni claves fiscales. Si un Excel trae la columna CLAVE, se ignora: no se guarda.
+
+El trabajo del equipo se sigue en GitHub: [Issues](https://github.com/FerPazAutomation/VEP_Manager/issues) y el [tablero](https://github.com/users/FerPazAutomation/projects/1). Flujo y reglas en [`docs/BOARD.md`](docs/BOARD.md).
 
 ## Requisitos
 - Node.js 22+
@@ -69,7 +71,9 @@ pnpm db:seed:demo
 
 Crea dos estudios ficticios con un admin, contadoras y clientes de prueba. Muestra contraseñas aleatorias **una sola vez**: volver a correrlo las rota y cierra sus sesiones.
 
-Recorrido de demo (datos ficticios): login → bienvenida → Clientes → alta → cambiar medio de pago → desactivar y reactivar. El admin también puede ir a Miembros, crear una invitación y copiar el enlace. No pegues las contraseñas del seed en el repo ni en tickets.
+Recorrido de demo (datos ficticios): login → bienvenida → Clientes → alta → cambiar medio de pago → desactivar y reactivar. En Clientes también se puede descargar la plantilla e importar un `.xlsx` ficticio. El admin también puede ir a Miembros, crear una invitación y copiar el enlace. No pegues las contraseñas del seed en el repo ni en tickets.
+
+Plantilla de importación: [`apps/web/public/plantillas/clientes-vep-manager.xlsx`](apps/web/public/plantillas/clientes-vep-manager.xlsx). Encabezados: `CLIENTE`, `CUIT`, `CLAVE` (vacía), `MEDIO DE PAGO`, `TELEFONO`. Medios: `QR`, `LINK`, `BANELCO`. No subas el Excel real de la contadora ni claves al repo.
 
 `pnpm test` necesita Postgres levantado (`pnpm db:up`). Los tests de integración usan `vep_manager_test` (`DATABASE_URL_TEST`). `pnpm test:e2e` usa `vep_manager_e2e` (`DATABASE_URL_E2E`) y no toca la base de desarrollo. No apuntes esas variables a bases con datos reales.
 
@@ -84,7 +88,7 @@ Postgres local usa el puerto **5434** (para no chocar con otros Postgres en 5432
 | `apps/web` | Panel Astro + React |
 | `apps/api` | Fastify: auth, permisos, clientes |
 | `packages/database` | Prisma + migraciones |
-| `packages/business-rules` | CUIT, celular, medios de pago, validación de cliente |
+| `packages/business-rules` | CUIT, celular, medios de pago, validación de cliente e importación |
 | `packages/shared` | Tipos compartidos |
 | `e2e` | Playwright: POM, datos, helpers y specs |
 | `ai/agents` | Roles de asistencia IA |

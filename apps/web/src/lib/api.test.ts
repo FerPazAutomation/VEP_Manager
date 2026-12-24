@@ -3,6 +3,7 @@ import {
   apiErrorMessage,
   createClient,
   getClient,
+  importClients,
   getMe,
   listClients,
   login,
@@ -100,6 +101,27 @@ describe("cliente de API", () => {
     const result = await getClient("a/b");
     expect(fetchMock.mock.calls[0][0]).toBe("/api/clients/a%2Fb");
     expect(result).toEqual({ ok: false, error: "NOT_FOUND" });
+  });
+
+  it("importClients envía FormData sin forzar JSON", async () => {
+    const fetchMock = stubFetch(async () => json(200, { created: 1, updated: 0, imported: 1, rejected: 0, rejections: [] }));
+    const file = new File(["xlsx"], "clientes.xlsx");
+    await importClients(file);
+    const [url, init] = fetchMock.mock.calls[0];
+    expect(url).toBe("/api/clients/import");
+    expect(init?.method).toBe("POST");
+    expect(init?.body).toBeInstanceOf(FormData);
+    expect(init?.headers).toBeUndefined();
+  });
+
+  it("devuelve el mensaje de un archivo de importación inválido", async () => {
+    stubFetch(async () => json(400, { error: "INVALID_IMPORT_FILE", message: "Los encabezados no coinciden." }));
+    const result = await importClients(new File(["x"], "clientes.xlsx"));
+    expect(result).toEqual({
+      ok: false,
+      error: "INVALID_IMPORT_FILE",
+      message: "Los encabezados no coinciden.",
+    });
   });
 
   it("devuelve los errores por campo de la API", async () => {

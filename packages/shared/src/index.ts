@@ -112,8 +112,23 @@ export type UpdateClientRequest = Partial<CreateClientRequest> & { isActive?: bo
 
 export type ClientField = "name" | "cuit" | "phone" | "preferredPaymentMethod" | "isActive";
 
+export type ClientImportRejection = {
+  row: number;
+  reason: string;
+};
+
+/** Resumen de importación: nunca incluye la columna CLAVE ni el CUIT completo. */
+export type ClientImportResponse = {
+  created: number;
+  updated: number;
+  imported: number;
+  rejected: number;
+  rejections: ClientImportRejection[];
+};
+
 export type ApiErrorCode =
   | "INVALID_REQUEST"
+  | "INVALID_IMPORT_FILE"
   | "INVALID_CREDENTIALS"
   | "UNAUTHENTICATED"
   | "FORBIDDEN"

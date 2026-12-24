@@ -5,7 +5,7 @@ description: Coordina el equipo senior de VEP Manager. Usar al planificar, imple
 
 # Coordinador VEP Manager
 
-1. Leer `AGENTS.md`, `README.md` y `ai/agents/coordinator.md`.
+1. Leer `AGENTS.md`, `README.md`, `docs/BOARD.md` y `ai/agents/coordinator.md`. El tablero vive en GitHub Issues/Projects.
 2. Si hay ambigüedad de negocio, preguntar al humano. No inventar reglas.
 3. Planificar: objetivo, archivos, dependencias, riesgos.
 4. Implementar en incrementos chicos, con tests.
