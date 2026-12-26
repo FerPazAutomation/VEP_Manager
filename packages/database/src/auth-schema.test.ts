@@ -147,7 +147,16 @@ describe("clients", () => {
     `;
     const names = columns.map((c) => c.column_name);
     expect(names).toEqual(
-      expect.arrayContaining(["id", "organization_id", "name", "cuit", "phone", "preferred_payment_method", "is_active"]),
+      expect.arrayContaining([
+        "id",
+        "organization_id",
+        "name",
+        "cuit",
+        "phone",
+        "email",
+        "preferred_payment_method",
+        "is_active",
+      ]),
     );
     expect(names.join(" ")).not.toMatch(/clave|fiscal|password|secret/i);
   });

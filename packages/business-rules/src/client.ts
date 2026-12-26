@@ -1,4 +1,5 @@
 import { validateCuit } from "./cuit.js";
+import { CLIENT_EMAIL_MAX_LENGTH, normalizeClientEmail } from "./email.js";
 import { PAYMENT_METHODS, type PaymentMethod } from "./payment-methods.js";
 import { normalizeArgentineMobile } from "./phone.js";
 
@@ -15,6 +16,7 @@ export const CLIENT_FIELD_MESSAGES = {
   cuitFormat: "El CUIT debe tener 11 números (podés escribirlo con o sin guiones).",
   cuitCheckDigit: "El CUIT no es válido: revisá los números.",
   phone: "Ingresá un celular argentino con código de área, por ejemplo 11 1234-5678.",
+  email: "Ingresá un email válido, por ejemplo cliente@ficticio.test.",
   paymentMethod: "Elegí un medio de pago.",
 } as const;
 
@@ -22,6 +24,7 @@ export type ClientInput = {
   name?: string;
   cuit?: string;
   phone?: string | null;
+  email?: string | null;
   preferredPaymentMethod?: string;
   isActive?: boolean;
 };
@@ -30,11 +33,14 @@ export type ClientData = {
   name?: string;
   cuit?: string;
   phone?: string | null;
+  email?: string | null;
   preferredPaymentMethod?: PaymentMethod;
   isActive?: boolean;
 };
 
-export type ClientFieldErrors = Partial<Record<"name" | "cuit" | "phone" | "preferredPaymentMethod", string>>;
+export type ClientFieldErrors = Partial<
+  Record<"name" | "cuit" | "phone" | "email" | "preferredPaymentMethod", string>
+>;
 
 export type ClientValidation = { ok: true; data: ClientData } | { ok: false; fieldErrors: ClientFieldErrors };
 
@@ -72,6 +78,17 @@ export function validateClientInput(input: ClientInput, { requireAll }: { requir
       const result = normalizeArgentineMobile(raw);
       if (result.ok) data.phone = result.phone;
       else fieldErrors.phone = CLIENT_FIELD_MESSAGES.phone;
+    }
+  }
+
+  if (input.email !== undefined) {
+    const raw = (input.email ?? "").trim();
+    if (!raw) data.email = null;
+    else if (raw.length > CLIENT_EMAIL_MAX_LENGTH) fieldErrors.email = CLIENT_FIELD_MESSAGES.email;
+    else {
+      const result = normalizeClientEmail(raw);
+      if (result.ok) data.email = result.email;
+      else fieldErrors.email = CLIENT_FIELD_MESSAGES.email;
     }
   }
 

@@ -15,7 +15,7 @@
 | `apps/api` | Auth interna, permisos y clientes | Sin sesiones largas de navegador |
 | `workers/arca` | Playwright aislado (futuro) | Un contexto por contribuyente |
 | `packages/database` | Prisma, migraciones, acceso a DB | Todo con tenant |
-| `packages/business-rules` | Validación de CUIT, celular, medios de pago, datos de cliente y filas del Excel | Sin I/O; la usan API y web |
+| `packages/business-rules` | Validación de CUIT, celular, email, medios de pago, datos de cliente y filas del Excel | Sin I/O; la usan API y web |
 | `packages/shared` | Tipos y contratos | Evitar lógica duplicada |
 | `ai/agents` | Roles de asistencia IA | La IA no opera ARCA sola |
 | `ai/skills` | Procedimientos reutilizables | Determinismo > improvisación |

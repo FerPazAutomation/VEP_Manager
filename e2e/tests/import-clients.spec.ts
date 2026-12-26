@@ -3,7 +3,12 @@ import { DEMO_ACTIVE_CLIENTS, OTHER_ORG_CLIENT_NAME } from "../src/data/clients"
 import { USERS } from "../src/data/users";
 import { createClientViaApi, uniqueClientName, uniqueCuit } from "../src/helpers/clients";
 import { storageStatePath } from "../src/helpers/session";
-import { IMPORT_HEADERS, IMPORT_HEADERS_WITH_CLAVE, writeImportWorkbook } from "../src/helpers/xlsx";
+import {
+  IMPORT_HEADERS,
+  IMPORT_HEADERS_WITH_CLAVE,
+  IMPORT_HEADERS_WITH_EMAIL,
+  writeImportWorkbook,
+} from "../src/helpers/xlsx";
 import { e2ePassword } from "../src/env";
 
 test.describe("importar clientes desde Excel", () => {
@@ -70,6 +75,19 @@ test.describe("importar clientes desde Excel", () => {
     await expect(clientsPage.row(badPayName)).toHaveCount(0);
   });
 
+  test("importa el email cuando viene la columna EMAIL", async ({ clientsPage }) => {
+    const name = uniqueClientName("Email import");
+    const file = await writeImportWorkbook([
+      [...IMPORT_HEADERS_WITH_EMAIL],
+      [name, uniqueCuit(), "QR", "", "Import@Ficticio.TEST"],
+    ]);
+
+    await clientsPage.goto();
+    await clientsPage.importExcel(file);
+    await expect(clientsPage.row(name)).toBeVisible();
+    await expect(clientsPage.row(name).getByRole("cell", { name: "import@ficticio.test" })).toBeVisible();
+  });
+
   test("la columna CLAVE se ignora y no aparece en pantalla", async ({ page, clientsPage }) => {
     const name = uniqueClientName("Clave ignorada");
     const fakeClave = "NO-DEBE-VERSE";
@@ -119,7 +137,7 @@ test.describe("aislamiento de importación entre estudios", () => {
     await expect(clientsPage.row(name)).toBeVisible();
 
     await page.getByRole("button", { name: "Cerrar sesión" }).click();
-    await loginPage.goto();
+    await loginPage.expectLoaded();
     await loginPage.login(USERS.otherOrgAccountant.email, e2ePassword());
     await welcomePage.expectLoaded();
     await clientsPage.goto();

@@ -34,7 +34,7 @@ Pendiente antes de producción: configurar `trustProxy` según la infraestructur
 - Toda consulta de clientes filtra por `organizationId` de la sesión. Un id de otro estudio responde **404**, no 403.
 - El listado envía el CUIT enmascarado. El CUIT completo solo viaja en el detalle, para editar.
 - No se acepta `organizationId` en body ni query.
-- Datos de clientes: ficticios en tests y seed. No se loguea el CUIT completo.
+- Datos de clientes: ficticios en tests y seed. No se loguea el CUIT completo. El email de contacto es dato personal: no se usa en logs de más.
 - Importación Excel: la columna `CLAVE`, si viene, no se lee como dato de negocio, no se persiste, no se loguea y no vuelve en la respuesta. El archivo no se guarda en disco del servidor.
 
 ## E2E

@@ -13,6 +13,7 @@ const VALID_ROW = {
   cuit: "20-12345678-6",
   medioDePago: "QR",
   telefono: "11 1234-5678",
+  email: "",
 };
 
 describe("mapImportHeaders", () => {
@@ -22,12 +23,28 @@ describe("mapImportHeaders", () => {
       cuit: 1,
       medioDePago: 3,
       telefono: 4,
+      email: null,
     });
     expect(mapImportHeaders(["CLIENTE", "CUIT", "MEDIO DE PAGO", "TELEFONO"])).toEqual({
       cliente: 0,
       cuit: 1,
       medioDePago: 2,
       telefono: 3,
+      email: null,
+    });
+    expect(mapImportHeaders(["CLIENTE", "CUIT", "MEDIO DE PAGO", "TELEFONO", "EMAIL", "NOTAS"])).toEqual({
+      cliente: 0,
+      cuit: 1,
+      medioDePago: 2,
+      telefono: 3,
+      email: 4,
+    });
+    expect(mapImportHeaders(["CLIENTE", "CUIT", "CLAVE", "MEDIO DE PAGO", "TELEFONO", "EMAIL"])).toEqual({
+      cliente: 0,
+      cuit: 1,
+      medioDePago: 3,
+      telefono: 4,
+      email: 5,
     });
   });
 
@@ -59,10 +76,12 @@ describe("prepareImportRows", () => {
         excelRow: 2,
         action: "upsert",
         phoneProvided: false,
+        emailProvided: false,
         data: {
           name: "Cliente Ficticio",
           cuit: "20123456786",
           phone: null,
+          email: null,
           preferredPaymentMethod: "QR",
         },
       },
@@ -73,15 +92,23 @@ describe("prepareImportRows", () => {
     const [invalidCuit] = prepareImportRows([{ ...VALID_ROW, cuit: "20123456787" }]);
     const [invalidName] = prepareImportRows([{ ...VALID_ROW, cliente: "  " }]);
     const [invalidPhone] = prepareImportRows([{ ...VALID_ROW, telefono: "1234-5678" }]);
+    const [invalidEmail] = prepareImportRows([{ ...VALID_ROW, email: "sin-arroba" }]);
 
     expect(invalidCuit).toMatchObject({ action: "reject", reason: CLIENT_FIELD_MESSAGES.cuitCheckDigit });
     expect(invalidName).toMatchObject({ action: "reject", reason: CLIENT_FIELD_MESSAGES.nameRequired });
     expect(invalidPhone).toMatchObject({ action: "reject", reason: CLIENT_FIELD_MESSAGES.phone });
+    expect(invalidEmail).toMatchObject({ action: "reject", reason: CLIENT_FIELD_MESSAGES.email });
+  });
+
+  it("normaliza un email válido y no lo exige", () => {
+    expect(prepareImportRows([{ ...VALID_ROW, email: "  Cliente@Ficticio.TEST " }])).toMatchObject([
+      { action: "upsert", emailProvided: true, data: { email: "cliente@ficticio.test" } },
+    ]);
   });
 
   it("rechaza una fila vacía y un medio inválido", () => {
     const [empty] = prepareImportRows([
-      { excelRow: 3, cliente: "", cuit: "", medioDePago: "", telefono: "" },
+      { excelRow: 3, cliente: "", cuit: "", medioDePago: "", telefono: "", email: "" },
     ]);
     const [badPayment] = prepareImportRows([{ ...VALID_ROW, medioDePago: "qr" }]);
 

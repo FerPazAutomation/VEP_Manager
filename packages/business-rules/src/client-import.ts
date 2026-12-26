@@ -2,19 +2,20 @@ import { CLIENT_FIELD_MESSAGES, validateClientInput } from "./client.js";
 import type { PaymentMethod } from "./payment-methods.js";
 
 /**
- * Importación de clientes desde el Excel de VEP Manager (D-010, D-026).
+ * Importación de clientes desde el Excel de VEP Manager (D-010, D-026, D-028).
  * Encabezados de la primera hoja. CLAVE es opcional: si viene, se ignora y nunca se lee como dato.
- * Columnas extra a la derecha de TELEFONO se ignoran.
+ * EMAIL es opcional y, si viene, va después de TELEFONO. Columnas extra a la derecha se ignoran.
  */
 
 export const IMPORT_REQUIRED_HEADERS = ["CLIENTE", "CUIT", "MEDIO DE PAGO", "TELEFONO"] as const;
 export const IMPORT_CLAVE_HEADER = "CLAVE";
+export const IMPORT_EMAIL_HEADER = "EMAIL";
 
 export const IMPORT_FILE_MESSAGES = {
   notXlsx: "El archivo tiene que ser un Excel .xlsx.",
   emptySheet: "La primera hoja está vacía.",
   badHeaders:
-    "Los encabezados no coinciden. Usá CLIENTE, CUIT, MEDIO DE PAGO y TELEFONO, en ese orden. CLAVE es opcional y, si viene, se ignora.",
+    "Los encabezados no coinciden. Usá CLIENTE, CUIT, MEDIO DE PAGO y TELEFONO, en ese orden. CLAVE es opcional y, si viene, se ignora. EMAIL es opcional y va después de TELEFONO.",
   unreadable: "No pudimos leer el Excel. Probá con la plantilla de VEP Manager.",
   tooLarge: "El archivo es demasiado grande.",
   missingFile: "Elegí un archivo Excel .xlsx.",
@@ -31,6 +32,7 @@ export type ImportHeaderMap = {
   cuit: number;
   medioDePago: number;
   telefono: number;
+  email: number | null;
 };
 
 export type ImportRowInput = {
@@ -39,6 +41,7 @@ export type ImportRowInput = {
   cuit: string;
   medioDePago: string;
   telefono: string;
+  email: string;
 };
 
 export type PreparedImportRow =
@@ -47,10 +50,12 @@ export type PreparedImportRow =
       excelRow: number;
       action: "upsert";
       phoneProvided: boolean;
+      emailProvided: boolean;
       data: {
         name: string;
         cuit: string;
         phone: string | null;
+        email: string | null;
         preferredPaymentMethod: PaymentMethod;
       };
     };
@@ -68,7 +73,7 @@ export function mapImportPaymentMethod(raw: string): PaymentMethod | null {
 
 /**
  * Acepta los encabezados requeridos en orden. CLAVE puede ir entre CUIT y MEDIO DE PAGO.
- * Columnas extra a la derecha de TELEFONO no invalidan el archivo.
+ * EMAIL, si viene, va inmediatamente después de TELEFONO. Columnas extra a la derecha no invalidan el archivo.
  */
 export function mapImportHeaders(rawHeaders: string[]): ImportHeaderMap | null {
   const headers = rawHeaders.map((header) => header.trim());
@@ -80,17 +85,26 @@ export function mapImportHeaders(rawHeaders: string[]): ImportHeaderMap | null {
     headers[2] === IMPORT_CLAVE_HEADER &&
     headers[3] === "MEDIO DE PAGO" &&
     headers[4] === "TELEFONO";
-  if (withClave) return { cliente: 0, cuit: 1, medioDePago: 3, telefono: 4 };
-
   const withoutClave =
     headers[0] === "CLIENTE" && headers[1] === "CUIT" && headers[2] === "MEDIO DE PAGO" && headers[3] === "TELEFONO";
-  if (withoutClave) return { cliente: 0, cuit: 1, medioDePago: 2, telefono: 3 };
 
-  return null;
+  if (!withClave && !withoutClave) return null;
+
+  const telefono = withClave ? 4 : 3;
+  const email = headers[telefono + 1] === IMPORT_EMAIL_HEADER ? telefono + 1 : null;
+  return {
+    cliente: 0,
+    cuit: 1,
+    medioDePago: withClave ? 3 : 2,
+    telefono,
+    email,
+  };
 }
 
 function isEmptyImportRow(row: ImportRowInput): boolean {
-  return !row.cliente.trim() && !row.cuit.trim() && !row.medioDePago.trim() && !row.telefono.trim();
+  return (
+    !row.cliente.trim() && !row.cuit.trim() && !row.medioDePago.trim() && !row.telefono.trim() && !row.email.trim()
+  );
 }
 
 function rejectReasons(row: ImportRowInput): string[] {
@@ -103,6 +117,7 @@ function rejectReasons(row: ImportRowInput): string[] {
       name: row.cliente,
       cuit: row.cuit,
       phone: row.telefono,
+      email: row.email,
       preferredPaymentMethod: payment ?? "",
     },
     { requireAll: true },
@@ -113,6 +128,7 @@ function rejectReasons(row: ImportRowInput): string[] {
     if (validation.fieldErrors.cuit) reasons.push(validation.fieldErrors.cuit);
     if (validation.fieldErrors.preferredPaymentMethod) reasons.push(IMPORT_ROW_MESSAGES.payment);
     if (validation.fieldErrors.phone) reasons.push(validation.fieldErrors.phone);
+    if (validation.fieldErrors.email) reasons.push(validation.fieldErrors.email);
   }
 
   return reasons;
@@ -139,6 +155,7 @@ export function prepareImportRows(rows: ImportRowInput[]): PreparedImportRow[] {
         name: row.cliente,
         cuit: row.cuit,
         phone: row.telefono,
+        email: row.email,
         preferredPaymentMethod: payment,
       },
       { requireAll: true },
@@ -160,14 +177,17 @@ export function prepareImportRows(rows: ImportRowInput[]): PreparedImportRow[] {
     seenValidCuits.add(cuit);
 
     const phoneProvided = row.telefono.trim() !== "";
+    const emailProvided = row.email.trim() !== "";
     prepared.push({
       excelRow: row.excelRow,
       action: "upsert",
       phoneProvided,
+      emailProvided,
       data: {
         name: validation.data.name!,
         cuit,
         phone: phoneProvided ? (validation.data.phone ?? null) : null,
+        email: emailProvided ? (validation.data.email ?? null) : null,
         preferredPaymentMethod: payment,
       },
     });

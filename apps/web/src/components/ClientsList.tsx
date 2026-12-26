@@ -105,6 +105,7 @@ export function ClientsList() {
                 <th scope="col">Nombre</th>
                 <th scope="col">CUIT</th>
                 <th scope="col">Celular</th>
+                <th scope="col">Email</th>
                 <th scope="col">Medio de pago</th>
                 <th scope="col">Estado</th>
                 <th scope="col">
@@ -118,6 +119,7 @@ export function ClientsList() {
                   <td>{client.name}</td>
                   <td className="mono">{client.cuitMasked}</td>
                   <td>{client.phone ?? <span className="muted">—</span>}</td>
+                  <td>{client.email ?? <span className="muted">—</span>}</td>
                   <td>{PAYMENT_METHOD_LABELS[client.preferredPaymentMethod]}</td>
                   <td>
                     <span className={client.isActive ? "status status-active" : "status status-inactive"}>

@@ -41,7 +41,7 @@ export function ClientImport({ onImported }: { onImported: () => void }) {
       <h2 id="import-title">Importar Excel</h2>
       <p className="muted">
         Subí el listado del estudio en .xlsx. Encabezados: CLIENTE, CUIT, MEDIO DE PAGO y TELEFONO. CLAVE es opcional y
-        se ignora: no se guarda. Medios aceptados: QR, LINK o BANELCO.
+        se ignora: no se guarda. EMAIL es opcional y va después de TELEFONO. Medios aceptados: QR, LINK o BANELCO.
       </p>
       <p>
         <a href="/plantillas/clientes-vep-manager.xlsx">Descargar plantilla de ejemplo</a>

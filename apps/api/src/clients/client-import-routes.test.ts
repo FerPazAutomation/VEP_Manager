@@ -96,9 +96,9 @@ describe("POST /clients/import", () => {
   it.each(["admin@demo.test", "contadora@demo.test"])("%s importa clientes ficticios del estudio", async (email) => {
     const cookies = await sessionOf(email);
     const buffer = await xlsxBuffer([
-      ["CLIENTE", "CUIT", "CLAVE", "MEDIO DE PAGO", "TELEFONO"],
-      ["Almacén Ficticio", CUIT_A, FAKE_CLAVE, "QR", "11 1234-5678"],
-      ["Estudio Ficticio", CUIT_B, FAKE_CLAVE, "LINK", ""],
+      ["CLIENTE", "CUIT", "CLAVE", "MEDIO DE PAGO", "TELEFONO", "EMAIL"],
+      ["Almacén Ficticio", CUIT_A, FAKE_CLAVE, "QR", "11 1234-5678", "Almacen@Ficticio.TEST"],
+      ["Estudio Ficticio", CUIT_B, FAKE_CLAVE, "LINK", "", ""],
     ]);
 
     const response = await importFile(cookies, buffer);
@@ -119,10 +119,16 @@ describe("POST /clients/import", () => {
       name: "Almacén Ficticio",
       cuit: CUIT_A,
       phone: "+5491112345678",
+      email: "almacen@ficticio.test",
       preferredPaymentMethod: "QR",
       isActive: true,
     });
-    expect(stored[1]).toMatchObject({ name: "Estudio Ficticio", preferredPaymentMethod: "PAGAR", phone: null });
+    expect(stored[1]).toMatchObject({
+      name: "Estudio Ficticio",
+      preferredPaymentMethod: "PAGAR",
+      phone: null,
+      email: null,
+    });
     expect(JSON.stringify(stored)).not.toContain(FAKE_CLAVE);
 
     const list = await app.inject({ method: "GET", url: "/clients", cookies });
@@ -139,6 +145,7 @@ describe("POST /clients/import", () => {
         name: "Nombre Viejo",
         cuit: CUIT_A,
         phone: "+5491112345678",
+        email: "viejo@ficticio.test",
         preferredPaymentMethod: "QR",
         isActive: false,
       },
@@ -156,8 +163,26 @@ describe("POST /clients/import", () => {
     expect(stored).toMatchObject({
       name: "Nombre Nuevo",
       phone: "+5491112345678",
+      email: "viejo@ficticio.test",
       preferredPaymentMethod: "PAGOMISCUENTAS",
       isActive: false,
+    });
+  });
+
+  it("rechaza un email inválido e importa el resto", async () => {
+    const cookies = await sessionOf("contadora@demo.test");
+    const buffer = await xlsxBuffer([
+      ["CLIENTE", "CUIT", "MEDIO DE PAGO", "TELEFONO", "EMAIL"],
+      ["Bueno", CUIT_A, "QR", "", "bueno@ficticio.test"],
+      ["Email malo", CUIT_B, "QR", "", "sin-arroba"],
+    ]);
+
+    const body = (await importFile(cookies, buffer)).json<ClientImportResponse>();
+    expect(body.created).toBe(1);
+    expect(body.rejected).toBe(1);
+    expect(body.rejections[0]?.row).toBe(3);
+    expect(await testDb.client.findFirstOrThrow({ where: { cuit: CUIT_A } })).toMatchObject({
+      email: "bueno@ficticio.test",
     });
   });
 

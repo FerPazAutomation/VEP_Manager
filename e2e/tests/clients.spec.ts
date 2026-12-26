@@ -27,6 +27,7 @@ test.describe("listado de clientes", () => {
       await expect(row).toBeVisible();
       await expect(row.getByRole("cell", { name: client.cuitMasked })).toBeVisible();
       await expect(row.getByRole("cell", { name: client.paymentLabel })).toBeVisible();
+      if (client.email) await expect(row.getByRole("cell", { name: client.email })).toBeVisible();
       await expect(page.getByText(client.cuit, { exact: true })).toHaveCount(0);
     }
 
@@ -105,6 +106,7 @@ test.describe("alta de cliente", () => {
       name,
       cuit: uniqueCuit(),
       phone: "11 1234-5678",
+      email: "alta.e2e@ficticio.test",
       paymentLabel: "PAGAR (Red Link)",
     });
     await clientFormPage.save();
@@ -114,6 +116,7 @@ test.describe("alta de cliente", () => {
     await expect(clientsPage.row(name)).toBeVisible();
     await expect(clientsPage.row(name).getByRole("cell", { name: "PAGAR (Red Link)" })).toBeVisible();
     await expect(clientsPage.row(name).getByRole("cell", { name: "+5491112345678" })).toBeVisible();
+    await expect(clientsPage.row(name).getByRole("cell", { name: "alta.e2e@ficticio.test" })).toBeVisible();
   });
 
   for (const invalid of INVALID_CLIENT_CASES) {

@@ -5,6 +5,7 @@ export type ClientFormValues = {
   name?: string;
   cuit?: string;
   phone?: string;
+  email?: string;
   /** Texto visible de la opción, por ejemplo "PAGAR (Red Link)". */
   paymentLabel?: string;
 };
@@ -13,6 +14,7 @@ export class ClientFormPage {
   readonly nameInput: Locator;
   readonly cuitInput: Locator;
   readonly phoneInput: Locator;
+  readonly emailInput: Locator;
   readonly paymentGroup: Locator;
   readonly saveButton: Locator;
   readonly toggleActiveButton: Locator;
@@ -23,6 +25,7 @@ export class ClientFormPage {
     this.nameInput = page.getByLabel("Nombre o razón social");
     this.cuitInput = page.getByLabel("CUIT", { exact: true });
     this.phoneInput = page.getByLabel("Celular (opcional)");
+    this.emailInput = page.getByLabel("Email (opcional)");
     this.paymentGroup = page.getByRole("group", { name: "Medio de pago preferido" });
     this.saveButton = page.getByRole("button", { name: /Crear cliente|Guardar cambios/ });
     this.toggleActiveButton = page.getByRole("button", { name: /Desactivar cliente|Reactivar cliente/ });
@@ -53,6 +56,7 @@ export class ClientFormPage {
     if (values.name !== undefined) await this.nameInput.fill(values.name);
     if (values.cuit !== undefined) await this.cuitInput.fill(values.cuit);
     if (values.phone !== undefined) await this.phoneInput.fill(values.phone);
+    if (values.email !== undefined) await this.emailInput.fill(values.email);
     if (values.paymentLabel !== undefined) await this.paymentOption(values.paymentLabel).check();
   }
 
@@ -66,6 +70,7 @@ export class ClientFormPage {
       name: this.nameInput,
       cuit: this.cuitInput,
       phone: this.phoneInput,
+      email: this.emailInput,
       paymentMethod: this.paymentGroup,
     }[field];
     await expect(target).toHaveAttribute("aria-invalid", "true");

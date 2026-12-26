@@ -24,6 +24,7 @@ type DemoClient = {
   name: string;
   cuit: string;
   phone?: string;
+  email?: string;
   preferredPaymentMethod: "QR" | "PAGAR" | "PAGOMISCUENTAS";
   isActive?: boolean;
 };
@@ -41,7 +42,13 @@ const DEMO_ORGS: DemoOrg[] = [
       { email: "contadora@estudio-demo.test", name: "Contadora Demo", role: "ACCOUNTANT" },
     ],
     clients: [
-      { name: "Almacén La Esquina (ficticio)", cuit: "20000000028", phone: "+5491100000001", preferredPaymentMethod: "QR" },
+      {
+        name: "Almacén La Esquina (ficticio)",
+        cuit: "20000000028",
+        phone: "+5491100000001",
+        email: "almacen.esquina@ficticio.test",
+        preferredPaymentMethod: "QR",
+      },
       { name: "Bicicletería Rueda Libre (ficticio)", cuit: "20000000060", preferredPaymentMethod: "PAGAR" },
       { name: "Carpintería Don Pino (ficticio)", cuit: "20000000109", phone: "+5493510000002", preferredPaymentMethod: "PAGOMISCUENTAS" },
       { name: "Dietética Semillas (ficticio)", cuit: "27000000014", preferredPaymentMethod: "QR" },
@@ -100,6 +107,7 @@ try {
       const data = {
         name: client.name,
         phone: client.phone ?? null,
+        email: client.email ?? null,
         preferredPaymentMethod: client.preferredPaymentMethod,
         isActive: client.isActive ?? true,
       };

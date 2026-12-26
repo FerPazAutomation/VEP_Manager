@@ -5,6 +5,7 @@ import ExcelJS from "exceljs";
 
 export const IMPORT_HEADERS_WITH_CLAVE = ["CLIENTE", "CUIT", "CLAVE", "MEDIO DE PAGO", "TELEFONO"] as const;
 export const IMPORT_HEADERS = ["CLIENTE", "CUIT", "MEDIO DE PAGO", "TELEFONO"] as const;
+export const IMPORT_HEADERS_WITH_EMAIL = ["CLIENTE", "CUIT", "MEDIO DE PAGO", "TELEFONO", "EMAIL"] as const;
 
 /** Escribe un .xlsx ficticio en un directorio temporal. No incluye claves reales. */
 export async function writeImportWorkbook(

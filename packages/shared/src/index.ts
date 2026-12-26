@@ -82,6 +82,7 @@ export type ClientListItem = {
   name: string;
   cuitMasked: string;
   phone: string | null;
+  email: string | null;
   preferredPaymentMethod: PaymentMethod;
   isActive: boolean;
 };
@@ -96,6 +97,7 @@ export type ClientDetail = {
   name: string;
   cuit: string;
   phone: string | null;
+  email: string | null;
   preferredPaymentMethod: PaymentMethod;
   isActive: boolean;
 };
@@ -105,12 +107,14 @@ export type CreateClientRequest = {
   cuit: string;
   /** Opcional. Vacío o null = sin celular. */
   phone?: string | null;
+  /** Opcional. Vacío o null = sin email. */
+  email?: string | null;
   preferredPaymentMethod: PaymentMethod;
 };
 
 export type UpdateClientRequest = Partial<CreateClientRequest> & { isActive?: boolean };
 
-export type ClientField = "name" | "cuit" | "phone" | "preferredPaymentMethod" | "isActive";
+export type ClientField = "name" | "cuit" | "phone" | "email" | "preferredPaymentMethod" | "isActive";
 
 export type ClientImportRejection = {
   row: number;

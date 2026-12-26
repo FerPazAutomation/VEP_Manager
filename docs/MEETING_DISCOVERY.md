@@ -177,3 +177,9 @@ Fuente: mensaje y audio de Aldi, más dos capturas del alta de cliente. Las capt
 - Su opinión: hoy no conoce un sistema que cubra la necesidad de generar los VEP/QR del lote mensual.
 
 Esto cierra D-021 con uso propio, no solo de un compañero. No cambia D-006 ni D-010: VEP Manager sigue sin pedir ni guardar claves fiscales. Consultar deuda o comprobantes no reemplaza el trabajo del día 1, que es generar y enviar el instrumento de pago.
+
+## Seguimiento de producto (2026-12-26)
+
+Fuente: pedido de Fernando. Algunos clientes reciben el VEP o QR por email, no solo por WhatsApp. El panel guarda un email opcional (D-028). El envío automático por correo queda para después de generar el instrumento.
+
+El mismo día se revisó un video de Afippi: alta de a uno con CUIT + clave fiscal, e importación masiva con plantilla `nombre`, `apellido`, `cuit`, `clave`, `email`, `telefono`. Afippi declara cifrado AES-256 y uso de solo lectura. Eso **no** cambia D-006 ni D-010 en este incremento: VEP Manager sigue sin guardar claves fiscales. Generar VEP/QR es una acción de escritura en ARCA, distinta de la consulta que hace Afippi.

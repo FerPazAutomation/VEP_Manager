@@ -27,10 +27,21 @@ describe("readClientImportWorkbook", () => {
           cuit: "20123456786",
           medioDePago: "QR",
           telefono: "11 1234-5678",
+          email: "",
         },
       ],
     });
     expect(JSON.stringify(result)).not.toContain("NO-DEBE-SALIR");
+  });
+
+  it("lee EMAIL cuando viene después de TELEFONO", async () => {
+    const buffer = await workbookBuffer([
+      ["CLIENTE", "CUIT", "MEDIO DE PAGO", "TELEFONO", "EMAIL"],
+      ["Cliente Ficticio", "20123456786", "QR", "", "Cliente@Ficticio.TEST"],
+    ]);
+    const result = await readClientImportWorkbook(buffer);
+    expect(result.ok).toBe(true);
+    if (result.ok) expect(result.rows[0]?.email).toBe("Cliente@Ficticio.TEST");
   });
 
   it("acepta encabezados sin CLAVE y CUIT numérico de Excel", async () => {

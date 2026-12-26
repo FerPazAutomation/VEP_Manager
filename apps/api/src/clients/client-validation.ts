@@ -9,6 +9,7 @@ export const ClientBody = z.object({
   name: z.string().max(500).optional(),
   cuit: z.string().max(50).optional(),
   phone: z.string().max(50).nullable().optional(),
+  email: z.string().max(254).nullable().optional(),
   preferredPaymentMethod: z.string().max(50).optional(),
   isActive: z.boolean().optional(),
 });

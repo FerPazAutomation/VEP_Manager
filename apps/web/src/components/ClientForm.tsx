@@ -11,15 +11,22 @@ import { apiErrorMessage, createClient, getClient, loginRedirectPath, updateClie
 import { useSession } from "../lib/use-session";
 import { AppHeader, SessionPending } from "./AppHeader";
 
-type Values = { name: string; cuit: string; phone: string; preferredPaymentMethod: PaymentMethod | "" };
+type Values = {
+  name: string;
+  cuit: string;
+  phone: string;
+  email: string;
+  preferredPaymentMethod: PaymentMethod | "";
+};
 
-const EMPTY: Values = { name: "", cuit: "", phone: "", preferredPaymentMethod: "" };
+const EMPTY: Values = { name: "", cuit: "", phone: "", email: "", preferredPaymentMethod: "" };
 
 function valuesOf(client: ClientDetail): Values {
   return {
     name: client.name,
     cuit: formatCuit(client.cuit),
     phone: client.phone ?? "",
+    email: client.email ?? "",
     preferredPaymentMethod: client.preferredPaymentMethod,
   };
 }
@@ -80,6 +87,7 @@ export function ClientForm({ mode }: { mode: "create" | "edit" }) {
       name: values.name,
       cuit: values.cuit,
       phone: values.phone,
+      email: values.email,
       preferredPaymentMethod: values.preferredPaymentMethod as PaymentMethod,
     };
     const result = clientId ? await updateClient(clientId, payload) : await createClient(payload);
@@ -186,6 +194,17 @@ export function ClientForm({ mode }: { mode: "create" | "edit" }) {
               autoComplete="off"
               onChange={(v) => update("phone", v)}
             />
+            <TextField
+              id="email"
+              label="Email (opcional)"
+              hint="Más adelante servirá para enviar el QR o VEP a quienes no usan WhatsApp."
+              value={values.email}
+              error={fieldErrors.email}
+              maxLength={254}
+              inputMode="email"
+              autoComplete="off"
+              onChange={(v) => update("email", v)}
+            />
 
             <fieldset
               className="field radio-group"
@@ -239,7 +258,7 @@ type TextFieldProps = {
   error?: string;
   hint?: string;
   maxLength: number;
-  inputMode?: "numeric" | "tel";
+  inputMode?: "numeric" | "tel" | "email";
   autoComplete?: string;
   onChange: (value: string) => void;
 };

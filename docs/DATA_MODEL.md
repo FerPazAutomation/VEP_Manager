@@ -8,7 +8,7 @@ Lista de entidades previstas (manual previo + discovery).
 | `users` | Personas que inician sesión en el SaaS (email único, `password_hash` scrypt) | Prisma |
 | `memberships` | Usuario ↔ organización ↔ rol (`ORG_ADMIN` / `ACCOUNTANT`), única por par | Prisma |
 | `sessions` | Sesión del SaaS colgada de una membresía; guarda solo el hash del token, vencimiento absoluto y última actividad | Prisma |
-| `clients` | Contribuyentes del estudio (`organization_id`, nombre, CUIT, celular, medio de pago preferido, `is_active`) | Prisma |
+| `clients` | Contribuyentes del estudio (`organization_id`, nombre, CUIT, celular, email, medio de pago preferido, `is_active`) | Prisma |
 | `invitations` | Invitación a un estudio: email, rol, hash del token, vencimiento, aceptación o revocación | Prisma |
 | `client_authorizations` | Mecanismo autorizado para operar | Pendiente |
 | `client_payment_preferences` | Cubierto por `clients.preferred_payment_method` (D-008); tabla aparte no hace falta en el MVP | Incluido en `clients` |
@@ -32,7 +32,7 @@ Lista de entidades previstas (manual previo + discovery).
 - No se puede borrar una organización con miembros (`Restrict`). Quitar una membresía elimina sus sesiones (`Cascade`).
 - Roles por organización. No existe todavía un rol global de plataforma.
 - CUIT: 11 dígitos, único **por estudio** (`@@unique([organizationId, cuit])`). El mismo CUIT puede existir en otro estudio. ARCA rechaza un CUIT incorrecto (D-017); el panel valida el dígito verificador.
-- El Excel de importación trae `CLIENTE`, `CUIT`, `MEDIO DE PAGO` y `TELEFONO`. `CLAVE` es opcional: si viene, se ignora y no hay columna ni tabla de claves fiscales (D-010, D-026, D-027).
-- Importación: si el CUIT ya existe en el estudio, se actualizan nombre, medio de pago y, si vino informado, el celular. El celular vacío en una actualización no borra el que ya estaba. Un cliente inactivo se actualiza y sigue inactivo.
+- El Excel de importación trae `CLIENTE`, `CUIT`, `MEDIO DE PAGO` y `TELEFONO`. `CLAVE` es opcional: si viene, se ignora y no hay columna ni tabla de claves fiscales (D-010, D-026, D-027). `EMAIL` es opcional después de `TELEFONO` (D-028).
+- Importación: si el CUIT ya existe en el estudio, se actualizan nombre, medio de pago y, si vinieron informados, el celular y el email. Celular o email vacío en una actualización no borra el que ya estaba. Un cliente inactivo se actualiza y sigue inactivo.
 - Clientes: no hay borrado físico; se desactivan (`is_active = false`).
 - Nunca hay columna de clave fiscal.

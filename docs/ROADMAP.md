@@ -27,6 +27,7 @@
 - Dashboard de lotes simulado.
 - Auditoría básica.
 - Importar Excel ficticio sin persistir claves (D-010, D-026, D-027): implementado, pendiente de QA.
+- Email opcional de clientes (D-028): ABM e import, sin envío automático.
 - Siguiente: dashboard de lotes simulado y auditoría básica.
 
 ## Etapa 3 — Consulta supervisada

@@ -20,6 +20,7 @@ function toListItem(client: Client): ClientListItem {
     name: client.name,
     cuitMasked: maskCuit(client.cuit),
     phone: client.phone,
+    email: client.email,
     preferredPaymentMethod: client.preferredPaymentMethod,
     isActive: client.isActive,
   };
@@ -31,6 +32,7 @@ function toDetail(client: Client): ClientDetail {
     name: client.name,
     cuit: client.cuit,
     phone: client.phone,
+    email: client.email,
     preferredPaymentMethod: client.preferredPaymentMethod,
     isActive: client.isActive,
   };
@@ -99,7 +101,7 @@ export async function clientRoutes(app: FastifyInstance, options: ClientRoutesOp
     if (!body.success) return sendInvalid(reply);
     const validation = validateClientInput(body.data, { requireAll: true });
     if (!validation.ok) return sendInvalid(reply, validation.fieldErrors);
-    const { name, cuit, phone, preferredPaymentMethod } = validation.data;
+    const { name, cuit, phone, email, preferredPaymentMethod } = validation.data;
     const { organization } = authOf(request);
 
     try {
@@ -109,6 +111,7 @@ export async function clientRoutes(app: FastifyInstance, options: ClientRoutesOp
           name: name!,
           cuit: cuit!,
           phone: phone ?? null,
+          email: email ?? null,
           preferredPaymentMethod: preferredPaymentMethod!,
         },
       });

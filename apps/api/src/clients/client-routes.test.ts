@@ -79,7 +79,12 @@ describe("POST /clients", () => {
     const cookies = await sessionOf(email);
     const response = await createClient(
       cookies,
-      validClient({ name: "  Cliente Ficticio SRL  ", cuit: "20-12345678-6", phone: "011 15 1234-5678" }),
+      validClient({
+        name: "  Cliente Ficticio SRL  ",
+        cuit: "20-12345678-6",
+        phone: "011 15 1234-5678",
+        email: "  Cliente@Ficticio.TEST ",
+      }),
     );
 
     expect(response.statusCode).toBe(201);
@@ -88,6 +93,7 @@ describe("POST /clients", () => {
       name: "Cliente Ficticio SRL",
       cuit: CUIT_A,
       phone: "+5491112345678",
+      email: "cliente@ficticio.test",
       preferredPaymentMethod: "QR",
       isActive: true,
     });
@@ -110,6 +116,7 @@ describe("POST /clients", () => {
     ["CUIT corto", { cuit: "2012345678" }, "cuit"],
     ["CUIT con dígito verificador incorrecto", { cuit: "20123456787" }, "cuit"],
     ["celular sin código de área", { phone: "1234-5678" }, "phone"],
+    ["email inválido", { email: "sin-arroba" }, "email"],
     ["medio de pago inexistente", { preferredPaymentMethod: "EFECTIVO" }, "preferredPaymentMethod"],
   ])("rechaza %s con error en el campo", async (_case, override, field) => {
     const cookies = await sessionOf("contadora@demo.test");
@@ -134,6 +141,13 @@ describe("POST /clients", () => {
     const response = await createClient(cookies, validClient({ phone: "  " }));
     expect(response.statusCode).toBe(201);
     expect(response.json<ClientDetail>().phone).toBeNull();
+  });
+
+  it("email vacío se guarda como sin email", async () => {
+    const cookies = await sessionOf("contadora@demo.test");
+    const response = await createClient(cookies, validClient({ email: "  " }));
+    expect(response.statusCode).toBe(201);
+    expect(response.json<ClientDetail>().email).toBeNull();
   });
 
   it("responde 409 si el CUIT ya existe en el mismo estudio", async () => {
@@ -272,6 +286,13 @@ describe("GET /clients/:id y PATCH /clients/:id", () => {
     expect(response.json<ClientDetail>().phone).toBeNull();
   });
 
+  it("permite quitar el email enviando vacío", async () => {
+    await testDb.client.update({ where: { id: demoClientId }, data: { email: "cliente@ficticio.test" } });
+    const cookies = await sessionOf("contadora@demo.test");
+    const response = await patchClient(cookies, demoClientId, { email: "" });
+    expect(response.json<ClientDetail>().email).toBeNull();
+  });
+
   it("responde 409 si cambia a un CUIT que ya tiene otro cliente del estudio", async () => {
     await seedClient(demoId, { name: "Otro Demo", cuit: CUIT_C });
     const cookies = await sessionOf("contadora@demo.test");
@@ -283,6 +304,7 @@ describe("GET /clients/:id y PATCH /clients/:id", () => {
     ["nombre vacío", { name: "   " }, "name"],
     ["CUIT con dígito verificador incorrecto", { cuit: "20123456787" }, "cuit"],
     ["celular sin código de área", { phone: "1234-5678" }, "phone"],
+    ["email inválido", { email: "sin-arroba" }, "email"],
     ["medio de pago inexistente", { preferredPaymentMethod: "EFECTIVO" }, "preferredPaymentMethod"],
   ])("PATCH rechaza %s y no modifica el cliente", async (_case, payload, field) => {
     const cookies = await sessionOf("contadora@demo.test");

@@ -97,6 +97,8 @@ model Client {
   cuit                   String
   /// Celular normalizado a +549 + 10 dígitos, o null.
   phone                  String?
+  /// Email de contacto, en minúsculas, o null. El envío automático queda para después.
+  email                  String?
   preferredPaymentMethod PaymentMethod @map("preferred_payment_method")
   /// Sin borrado físico: los clientes se desactivan.
   isActive               Boolean       @default(true) @map("is_active")

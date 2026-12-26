@@ -37,7 +37,7 @@ function rowValues(row: ExcelJS.Row, columnCount: number): string[] {
 }
 
 function usedColumnCount(sheet: ExcelJS.Worksheet): number {
-  return Math.max(sheet.columnCount, 5);
+  return Math.max(sheet.columnCount, 6);
 }
 
 /**
@@ -74,8 +74,11 @@ export async function readClientImportWorkbook(buffer: Buffer): Promise<XlsxRead
     const cuit = cellToPlainString(row.getCell(columns.cuit + 1).value);
     const medioDePago = cellToPlainString(row.getCell(columns.medioDePago + 1).value);
     const telefono = cellToPlainString(row.getCell(columns.telefono + 1).value);
-    rows.push({ excelRow, cliente, cuit, medioDePago, telefono });
-    if (cliente.trim() || cuit.trim() || medioDePago.trim() || telefono.trim()) lastNonEmpty = excelRow;
+    const email = columns.email === null ? "" : cellToPlainString(row.getCell(columns.email + 1).value);
+    rows.push({ excelRow, cliente, cuit, medioDePago, telefono, email });
+    if (cliente.trim() || cuit.trim() || medioDePago.trim() || telefono.trim() || email.trim()) {
+      lastNonEmpty = excelRow;
+    }
   }
 
   const dataRows = rows.filter((row) => row.excelRow <= lastNonEmpty);

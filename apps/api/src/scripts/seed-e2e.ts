@@ -32,7 +32,14 @@ const ORGS = [
     ],
     // Debe coincidir con e2e/src/data/clients.ts. CUITs ficticios con dígito verificador válido.
     clients: [
-      { id: "cli_e2e_almacen", name: "Almacén E2E", cuit: "20000000028", phone: "+5491100000001", preferredPaymentMethod: "QR" as const },
+      {
+        id: "cli_e2e_almacen",
+        name: "Almacén E2E",
+        cuit: "20000000028",
+        phone: "+5491100000001",
+        email: "almacen.e2e@ficticio.test",
+        preferredPaymentMethod: "QR" as const,
+      },
       { id: "cli_e2e_bicicleteria", name: "Bicicletería E2E", cuit: "27000000014", preferredPaymentMethod: "PAGAR" as const },
       { id: "cli_e2e_cerrajeria", name: "Cerrajería E2E", cuit: "30000000058", preferredPaymentMethod: "PAGOMISCUENTAS" as const, isActive: false },
     ],
