@@ -2,6 +2,7 @@ import type {
   ApiErrorCode,
   ApiErrorResponse,
   AcceptInvitationRequest,
+  AuditListResponse,
   AuthMeResponse,
   ClientDetail,
   ClientImportResponse,
@@ -102,6 +103,10 @@ export function importClients(file: File) {
 
 export function getSimulatedBatch() {
   return request<SimulatedBatchResponse>("/batches/simulated");
+}
+
+export function listAuditEvents() {
+  return request<AuditListResponse>("/audit");
 }
 
 export function listMembers() {

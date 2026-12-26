@@ -4,6 +4,7 @@ import rateLimit from "@fastify/rate-limit";
 import Fastify, { type FastifyError } from "fastify";
 import type { PrismaClient } from "@vep/database";
 import type { ApiErrorResponse, HealthResponse } from "@vep/shared";
+import { auditRoutes } from "./audit/audit-routes.js";
 import { authRoutes } from "./auth/auth-routes.js";
 import {
   createAuthService,
@@ -78,6 +79,7 @@ export async function buildApp(options: BuildAppOptions = {}) {
   });
 
   await app.register(authRoutes, {
+    db,
     authService,
     guards,
     cookieSecure,
@@ -94,6 +96,7 @@ export async function buildApp(options: BuildAppOptions = {}) {
   await app.register(clientRoutes, { db, guards });
   await app.register(clientImportRoutes, { db, guards });
   await app.register(batchRoutes, { db, guards, now: options.now });
+  await app.register(auditRoutes, { db, guards });
 
   return app;
 }

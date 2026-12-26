@@ -53,6 +53,7 @@ const ORGS = [
 ];
 
 try {
+  await prisma.auditLog.deleteMany();
   await prisma.client.deleteMany();
   await prisma.invitation.deleteMany();
   await prisma.session.deleteMany();

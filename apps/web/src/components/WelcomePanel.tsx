@@ -47,6 +47,13 @@ export function WelcomePanel() {
               Ir al lote
             </a>
           </article>
+          <article className="panel card">
+            <h3>Actividad</h3>
+            <p className="muted">Ver qué se hizo en el estudio: ingresos, clientes e invitaciones.</p>
+            <a className="button" href="/auditoria">
+              Ver actividad
+            </a>
+          </article>
           {me.role === "ORG_ADMIN" && (
             <article className="panel card">
               <h3>Miembros</h3>

@@ -3,7 +3,7 @@
 Repositorio de trabajo para el MVP de VEP Manager.
 
 ## Estado
-Etapa 2 (panel sin ARCA) en curso: login interno, estudios con roles, bienvenida, ABM de clientes, invitaciones de miembros, importación de clientes desde Excel, email opcional de clientes y lote simulado del mes. Todo con datos ficticios.
+Etapa 2 (panel sin ARCA) en curso: login interno, estudios con roles, bienvenida, ABM de clientes, invitaciones de miembros, importación de clientes desde Excel, lote simulado del mes y actividad del estudio. Todo con datos ficticios.
 
 **Todavía no** hay automatización ARCA/CCMA ni generación de VEP/QR. No ingresar credenciales reales ni claves fiscales. Si un Excel trae la columna CLAVE, se ignora: no se guarda.
 
@@ -71,7 +71,7 @@ pnpm db:seed:demo
 
 Crea dos estudios ficticios con un admin, contadoras y clientes de prueba. Muestra contraseñas aleatorias **una sola vez**: volver a correrlo las rota y cierra sus sesiones.
 
-Recorrido de demo (datos ficticios): login → bienvenida → Clientes → alta → cambiar medio de pago → desactivar y reactivar. En Clientes también se puede descargar la plantilla e importar un `.xlsx` ficticio. En **Lote del mes** se ve la lista simulada de clientes activos (medio e instrumento); todavía no genera ni envía. El admin también puede ir a Miembros, crear una invitación y copiar el enlace. No pegues las contraseñas del seed en el repo ni en tickets.
+Recorrido de demo (datos ficticios): login → bienvenida → Clientes → alta → cambiar medio de pago → desactivar y reactivar. En Clientes también se puede descargar la plantilla e importar un `.xlsx` ficticio. En **Lote del mes** se ve la lista simulada de clientes activos (medio e instrumento); todavía no genera ni envía. En **Actividad** se ven las últimas acciones del estudio. El admin también puede ir a Miembros, crear una invitación y copiar el enlace. No pegues las contraseñas del seed en el repo ni en tickets.
 
 Plantilla de importación: [`apps/web/public/plantillas/clientes-vep-manager.xlsx`](apps/web/public/plantillas/clientes-vep-manager.xlsx). Encabezados: `CLIENTE`, `CUIT`, `CLAVE` (vacía), `MEDIO DE PAGO`, `TELEFONO`, `EMAIL` (opcional). Medios: `QR`, `LINK`, `BANELCO`. No subas el Excel real de la contadora ni claves al repo.
 

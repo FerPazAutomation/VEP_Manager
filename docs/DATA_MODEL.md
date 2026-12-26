@@ -19,7 +19,7 @@ Lista de entidades previstas (manual previo + discovery).
 | `veps` | Instrumentos generados | Pendiente |
 | `vep_obligations` | Obligaciones del instrumento | Pendiente |
 | `automation_events` | Eventos técnicos/funcionales | Pendiente |
-| `audit_logs` | Acciones relevantes | Pendiente |
+| `audit_logs` | Acciones relevantes del panel (login, clientes, invitaciones) | Prisma. Sin secretos ni CUIT completo |
 | `notifications` | Avisos | Pendiente |
 | `subscriptions` | Planes comerciales | Futuro |
 

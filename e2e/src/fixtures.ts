@@ -1,4 +1,5 @@
 import { test as base } from "@playwright/test";
+import { AuditPage } from "./pages/AuditPage";
 import { BatchPage } from "./pages/BatchPage";
 import { ClientFormPage } from "./pages/ClientFormPage";
 import { ClientsPage } from "./pages/ClientsPage";
@@ -13,6 +14,7 @@ type Pages = {
   clientFormPage: ClientFormPage;
   membersPage: MembersPage;
   batchPage: BatchPage;
+  auditPage: AuditPage;
 };
 
 /** `test` con los Page Objects listos para usar: test("...", async ({ loginPage }) => ...) */
@@ -23,6 +25,7 @@ export const test = base.extend<Pages>({
   clientFormPage: async ({ page }, use) => use(new ClientFormPage(page)),
   membersPage: async ({ page }, use) => use(new MembersPage(page)),
   batchPage: async ({ page }, use) => use(new BatchPage(page)),
+  auditPage: async ({ page }, use) => use(new AuditPage(page)),
 });
 
 export { expect } from "@playwright/test";

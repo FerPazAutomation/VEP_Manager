@@ -3,6 +3,7 @@ import { z } from "zod";
 import { type ClientFieldErrors, maskCuit, validateClientInput } from "@vep/business-rules";
 import { type Client, Prisma, type PrismaClient } from "@vep/database";
 import type { ClientDetail, ClientListItem, ClientListResponse } from "@vep/shared";
+import { AUDIT_ACTIONS, recordAudit } from "../audit/audit-service.js";
 import { authOf, type Guards, sendError } from "../auth/guards.js";
 import { ClientBody } from "./client-validation.js";
 
@@ -102,7 +103,7 @@ export async function clientRoutes(app: FastifyInstance, options: ClientRoutesOp
     const validation = validateClientInput(body.data, { requireAll: true });
     if (!validation.ok) return sendInvalid(reply, validation.fieldErrors);
     const { name, cuit, phone, email, preferredPaymentMethod } = validation.data;
-    const { organization } = authOf(request);
+    const { organization, user } = authOf(request);
 
     try {
       const client = await db.client.create({
@@ -114,6 +115,14 @@ export async function clientRoutes(app: FastifyInstance, options: ClientRoutesOp
           email: email ?? null,
           preferredPaymentMethod: preferredPaymentMethod!,
         },
+      });
+      await recordAudit(db, {
+        organizationId: organization.id,
+        actorUserId: user.id,
+        action: AUDIT_ACTIONS.CLIENT_CREATED,
+        entityType: "client",
+        entityId: client.id,
+        summary: `Alta de cliente ${client.name}`,
       });
       return reply.code(201).send(toDetail(client));
     } catch (error) {
@@ -129,7 +138,7 @@ export async function clientRoutes(app: FastifyInstance, options: ClientRoutesOp
     if (!body.success) return sendInvalid(reply);
     const validation = validateClientInput(body.data, { requireAll: false });
     if (!validation.ok) return sendInvalid(reply, validation.fieldErrors);
-    const { organization } = authOf(request);
+    const { organization, user } = authOf(request);
 
     const existing = await db.client.findFirst({ where: { id: params.data.id, organizationId: organization.id } });
     if (!existing) return sendNotFound(reply);
@@ -144,6 +153,24 @@ export async function clientRoutes(app: FastifyInstance, options: ClientRoutesOp
         where: { id: existing.id, organizationId: organization.id },
       });
       if (!client) return sendNotFound(reply);
+      const deactivated = existing.isActive && client.isActive === false;
+      const reactivated = !existing.isActive && client.isActive === true;
+      await recordAudit(db, {
+        organizationId: organization.id,
+        actorUserId: user.id,
+        action: deactivated
+          ? AUDIT_ACTIONS.CLIENT_DEACTIVATED
+          : reactivated
+            ? AUDIT_ACTIONS.CLIENT_REACTIVATED
+            : AUDIT_ACTIONS.CLIENT_UPDATED,
+        entityType: "client",
+        entityId: client.id,
+        summary: deactivated
+          ? `Cliente desactivado ${client.name}`
+          : reactivated
+            ? `Cliente reactivado ${client.name}`
+            : `Edición de cliente ${client.name}`,
+      });
       return toDetail(client);
     } catch (error) {
       if (isUniqueViolation(error)) return sendCuitTaken(reply);

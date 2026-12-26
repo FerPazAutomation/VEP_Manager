@@ -1,10 +1,13 @@
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
+import type { PrismaClient } from "@vep/database";
 import type { AuthMeResponse } from "@vep/shared";
+import { AUDIT_ACTIONS, recordAudit } from "../audit/audit-service.js";
 import type { AuthContext, AuthService } from "./auth-service.js";
 import { authOf, type Guards, sendError, SESSION_COOKIE } from "./guards.js";
 
 export type AuthRoutesOptions = {
+  db: PrismaClient;
   authService: AuthService;
   guards: Guards;
   cookieSecure: boolean;
@@ -21,7 +24,7 @@ function toMe({ user, organization, role }: AuthContext): AuthMeResponse {
 }
 
 export async function authRoutes(app: FastifyInstance, options: AuthRoutesOptions) {
-  const { authService, guards, cookieSecure, loginRateLimit } = options;
+  const { db, authService, guards, cookieSecure, loginRateLimit } = options;
 
   app.post(
     "/auth/login",
@@ -51,6 +54,13 @@ export async function authRoutes(app: FastifyInstance, options: AuthRoutesOption
         sameSite: "lax",
         path: "/",
         expires: result.expiresAt,
+      });
+      await recordAudit(db, {
+        organizationId: result.context.organization.id,
+        actorUserId: result.context.user.id,
+        action: AUDIT_ACTIONS.LOGIN_SUCCESS,
+        entityType: "session",
+        summary: "Inicio de sesión",
       });
       return toMe(result.context);
     },

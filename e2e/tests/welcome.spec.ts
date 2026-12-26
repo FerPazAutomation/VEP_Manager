@@ -23,6 +23,7 @@ for (const key of ROLES_WITH_SAVED_SESSION) {
       await expect(welcomePage.availableSection.getByRole("heading", { name: "Clientes" })).toBeVisible();
       await expect(welcomePage.availableSection.getByText("Este panel todavía no genera VEP ni QR.")).toBeVisible();
       await expect(welcomePage.availableSection.getByRole("heading", { name: "Lote del mes" })).toBeVisible();
+      await expect(welcomePage.availableSection.getByRole("heading", { name: "Actividad" })).toBeVisible();
       if (key === "admin") {
         await expect(welcomePage.availableSection.getByRole("heading", { name: "Miembros" })).toBeVisible();
       } else {

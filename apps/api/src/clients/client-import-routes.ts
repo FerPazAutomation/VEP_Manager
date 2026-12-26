@@ -2,6 +2,7 @@ import multipart from "@fastify/multipart";
 import type { FastifyInstance } from "fastify";
 import { IMPORT_FILE_MESSAGES } from "@vep/business-rules";
 import type { PrismaClient } from "@vep/database";
+import { AUDIT_ACTIONS, recordAudit } from "../audit/audit-service.js";
 import { authOf, type Guards, sendError } from "../auth/guards.js";
 import { importClientsForOrganization } from "./client-import.js";
 import { IMPORT_MAX_FILE_BYTES, isXlsxFilename, readClientImportWorkbook } from "./xlsx-reader.js";
@@ -24,7 +25,7 @@ export async function clientImportRoutes(app: FastifyInstance, options: ClientIm
   });
 
   app.post("/clients/import", { preHandler: guards.requireAuth }, async (request, reply) => {
-    const { organization } = authOf(request);
+    const { organization, user } = authOf(request);
 
     let file;
     try {
@@ -53,6 +54,14 @@ export async function clientImportRoutes(app: FastifyInstance, options: ClientIm
     const parsed = await readClientImportWorkbook(buffer);
     if (!parsed.ok) return sendImportFileError(reply, parsed.message);
 
-    return importClientsForOrganization(db, organization.id, parsed.rows);
+    const result = await importClientsForOrganization(db, organization.id, parsed.rows);
+    await recordAudit(db, {
+      organizationId: organization.id,
+      actorUserId: user.id,
+      action: AUDIT_ACTIONS.CLIENTS_IMPORTED,
+      entityType: "client_import",
+      summary: `Importación de clientes: ${result.created} creados, ${result.updated} actualizados, ${result.rejected} rechazados`,
+    });
+    return result;
   });
 }

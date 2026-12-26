@@ -45,6 +45,7 @@ Pendiente cuando haga falta: BullMQ/Redis, worker Playwright.
 | `/bienvenida` | Consulta `/api/auth/me`; sin sesión redirige a `/login`. Si había una sesión que ya no sirve, a `/login?motivo=sesion` |
 | `/clientes` | Listado con filtro Activos / Inactivos / Todos, e importación de Excel `.xlsx` |
 | `/lotes` | Lote simulado del mes: clientes activos, medio de pago, instrumento y estado Pendiente |
+| `/auditoria` | Últimas acciones del estudio: login, clientes e invitaciones |
 | `/clientes/nuevo` | Alta de cliente |
 | `/clientes/editar?id=` | Edición, desactivar y reactivar |
 | `/miembros` | Solo `ORG_ADMIN`: equipo, invitaciones y alta por enlace |
@@ -71,6 +72,7 @@ Las páginas no contienen datos: todo dato sale de la API, que es la que aplica 
 | POST | `/clients` | Sesión válida |
 | POST | `/clients/import` | Sesión válida; `.xlsx` del estudio de la sesión. Ignora `CLAVE` |
 | GET | `/batches/simulated` | Sesión válida; lote simulado del mes con clientes activos del estudio |
+| GET | `/audit` | Sesión válida; últimas acciones del estudio. Sin secretos ni CUIT completo |
 | PATCH | `/clients/:id` | Sesión válida; 404 si es de otro estudio |
 
 ## No hacer

@@ -1,0 +1,10 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { AuditPanel } from "../components/AuditPanel";
+---
+
+<BaseLayout title="Actividad">
+  <main class="shell">
+    <AuditPanel client:load />
+  </main>
+</BaseLayout>

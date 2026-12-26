@@ -4,6 +4,7 @@ import {
   createClient,
   getClient,
   getSimulatedBatch,
+  listAuditEvents,
   importClients,
   getMe,
   listClients,
@@ -93,6 +94,12 @@ describe("cliente de API", () => {
     const fetchMock = stubFetch(async () => json(200, { simulated: true, items: [] }));
     await getSimulatedBatch();
     expect(fetchMock.mock.calls[0][0]).toBe("/api/batches/simulated");
+  });
+
+  it("listAuditEvents pide la actividad del estudio de la sesión", async () => {
+    const fetchMock = stubFetch(async () => json(200, { events: [] }));
+    await listAuditEvents();
+    expect(fetchMock.mock.calls[0][0]).toBe("/api/audit");
   });
 
   it("updateClient usa PATCH y escapa el id", async () => {

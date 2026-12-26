@@ -153,6 +153,18 @@ export type SimulatedBatchResponse = {
   summary: { total: number; pending: number };
 };
 
+export type AuditEvent = {
+  id: string;
+  action: string;
+  summary: string;
+  actorName: string | null;
+  createdAt: string;
+};
+
+export type AuditListResponse = {
+  events: AuditEvent[];
+};
+
 export type ApiErrorCode =
   | "INVALID_REQUEST"
   | "INVALID_IMPORT_FILE"

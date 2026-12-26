@@ -13,6 +13,7 @@ export const TEST_PASSWORD = "contraseña-de-prueba-ficticia";
 const FAST_SCRYPT = { N: 2 ** 10, r: 8, p: 1 };
 
 export async function resetDb() {
+  await testDb.auditLog.deleteMany();
   await testDb.client.deleteMany();
   await testDb.invitation.deleteMany();
   await testDb.session.deleteMany();

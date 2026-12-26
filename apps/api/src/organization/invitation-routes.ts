@@ -10,6 +10,7 @@ import type {
 } from "@vep/shared";
 import type { AuthService } from "../auth/auth-service.js";
 import { normalizeEmail } from "../auth/auth-service.js";
+import { AUDIT_ACTIONS, recordAudit } from "../audit/audit-service.js";
 import { authOf, type Guards, sendError, SESSION_COOKIE } from "../auth/guards.js";
 import { hashPassword, MIN_PASSWORD_LENGTH, MAX_PASSWORD_LENGTH, verifyPassword } from "../auth/password.js";
 import { generateSessionToken, hashSessionToken } from "../auth/token.js";
@@ -123,6 +124,14 @@ export async function invitationRoutes(app: FastifyInstance, options: Invitation
         });
       });
 
+      await recordAudit(db, {
+        organizationId: organization.id,
+        actorUserId: user.id,
+        action: AUDIT_ACTIONS.INVITATION_CREATED,
+        entityType: "invitation",
+        entityId: invitation.id,
+        summary: `Invitación creada para ${invitation.name}`,
+      });
       const body: CreateInvitationResponse = { invitation: toInvitation(invitation), token };
       return reply.code(201).send(body);
     },
@@ -136,10 +145,21 @@ export async function invitationRoutes(app: FastifyInstance, options: Invitation
       if (!params.success) {
         return sendError(reply, 404, { error: "NOT_FOUND", message: "No encontramos esa invitación." });
       }
-      const { organization } = authOf(request);
-      const updated = await db.invitation.updateMany({
+      const { organization, user } = authOf(request);
+      const existing = await db.invitation.findFirst({
         where: {
           id: params.data.id,
+          organizationId: organization.id,
+          acceptedAt: null,
+          revokedAt: null,
+        },
+      });
+      if (!existing) {
+        return sendError(reply, 404, { error: "NOT_FOUND", message: "No encontramos esa invitación." });
+      }
+      const updated = await db.invitation.updateMany({
+        where: {
+          id: existing.id,
           organizationId: organization.id,
           acceptedAt: null,
           revokedAt: null,
@@ -149,6 +169,14 @@ export async function invitationRoutes(app: FastifyInstance, options: Invitation
       if (updated.count === 0) {
         return sendError(reply, 404, { error: "NOT_FOUND", message: "No encontramos esa invitación." });
       }
+      await recordAudit(db, {
+        organizationId: organization.id,
+        actorUserId: user.id,
+        action: AUDIT_ACTIONS.INVITATION_REVOKED,
+        entityType: "invitation",
+        entityId: existing.id,
+        summary: `Invitación revocada para ${existing.name}`,
+      });
       return reply.code(204).send();
     },
   );
@@ -235,6 +263,15 @@ export async function invitationRoutes(app: FastifyInstance, options: Invitation
       }
 
       await db.invitation.update({ where: { id: invitation.id }, data: { acceptedAt: new Date() } });
+      const actor = existingUser ?? (await db.user.findUnique({ where: { email: invitation.email } }));
+      await recordAudit(db, {
+        organizationId: invitation.organizationId,
+        actorUserId: actor?.id ?? null,
+        action: AUDIT_ACTIONS.INVITATION_ACCEPTED,
+        entityType: "invitation",
+        entityId: invitation.id,
+        summary: `Invitación aceptada por ${invitation.name}`,
+      });
 
       const previous = request.cookies[SESSION_COOKIE];
       if (previous) await authService.logout(previous);

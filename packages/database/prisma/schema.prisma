@@ -16,6 +16,7 @@ model Organization {
   memberships  Membership[]
   clients      Client[]
   invitations  Invitation[]
+  auditLogs    AuditLog[]
 
   @@map("organizations")
 }
@@ -41,6 +42,7 @@ model User {
   updatedAt    DateTime     @updatedAt @map("updated_at")
   memberships       Membership[]
   invitationsSent   Invitation[] @relation("InvitationInvitedBy")
+  auditLogs         AuditLog[]
 
   @@map("users")
 }
@@ -129,4 +131,21 @@ model Invitation {
 
   @@index([organizationId, email])
   @@map("invitations")
+}
+
+/// Registro de una acción del panel. Nunca guarda contraseñas, tokens ni CUIT completo.
+model AuditLog {
+  id             String       @id @default(cuid())
+  organizationId String       @map("organization_id")
+  actorUserId    String?      @map("actor_user_id")
+  action         String
+  entityType     String       @map("entity_type")
+  entityId       String?      @map("entity_id")
+  summary        String
+  createdAt      DateTime     @default(now()) @map("created_at")
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  actor          User?        @relation(fields: [actorUserId], references: [id], onDelete: SetNull)
+
+  @@index([organizationId, createdAt])
+  @@map("audit_logs")
 }
