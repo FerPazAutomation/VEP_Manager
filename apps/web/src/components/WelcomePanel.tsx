@@ -2,10 +2,7 @@ import { roleLabel } from "../lib/roles";
 import { useSession } from "../lib/use-session";
 import { AppHeader, SessionPending } from "./AppHeader";
 
-const UPCOMING = [
-  { title: "Lote del mes", text: "Revisar la lista cliente + medio de pago y confirmar antes de procesar." },
-  { title: "Seguimiento", text: "Ver qué se generó, qué se envió y marcar PAGADO (pendiente de impacto)." },
-];
+const UPCOMING = [{ title: "Seguimiento", text: "Ver qué se generó y a quién ya se envió el QR o el VEP." }];
 
 export function WelcomePanel() {
   const session = useSession();
@@ -39,6 +36,15 @@ export function WelcomePanel() {
             </p>
             <a className="button" href="/clientes">
               Ir a clientes
+            </a>
+          </article>
+          <article className="panel card">
+            <h3>Lote del mes</h3>
+            <p className="muted">
+              Ver la lista simulada de clientes activos, medio de pago e instrumento. Todavía no se genera ni se envía nada.
+            </p>
+            <a className="button" href="/lotes">
+              Ir al lote
             </a>
           </article>
           {me.role === "ORG_ADMIN" && (

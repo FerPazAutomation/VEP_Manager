@@ -2,7 +2,7 @@ import { expect, test } from "../src/fixtures";
 import { ROLES_WITH_SAVED_SESSION, USERS } from "../src/data/users";
 import { getSessionCookie, storageStatePath } from "../src/helpers/session";
 
-const UPCOMING_MODULES = ["Lote del mes", "Seguimiento"];
+const UPCOMING_MODULES = ["Seguimiento"];
 
 for (const key of ROLES_WITH_SAVED_SESSION) {
   const user = USERS[key];
@@ -18,10 +18,11 @@ for (const key of ROLES_WITH_SAVED_SESSION) {
       await expect(welcomePage.text(user.email)).toBeVisible();
     });
 
-    test("ofrece el acceso a clientes y lista los próximos módulos", async ({ welcomePage, clientsPage }) => {
+    test("ofrece el acceso a clientes y lista los próximos módulos", async ({ welcomePage, clientsPage, batchPage }) => {
       await welcomePage.goto();
       await expect(welcomePage.availableSection.getByRole("heading", { name: "Clientes" })).toBeVisible();
       await expect(welcomePage.availableSection.getByText("Este panel todavía no genera VEP ni QR.")).toBeVisible();
+      await expect(welcomePage.availableSection.getByRole("heading", { name: "Lote del mes" })).toBeVisible();
       if (key === "admin") {
         await expect(welcomePage.availableSection.getByRole("heading", { name: "Miembros" })).toBeVisible();
       } else {
@@ -29,6 +30,9 @@ for (const key of ROLES_WITH_SAVED_SESSION) {
       }
       await welcomePage.clientsLink.click();
       await clientsPage.expectLoaded();
+      await welcomePage.goto();
+      await welcomePage.availableSection.getByRole("link", { name: "Ir al lote" }).click();
+      await batchPage.expectLoaded();
       await welcomePage.goto();
       await expect(welcomePage.upcomingTitles).toHaveText(UPCOMING_MODULES);
     });

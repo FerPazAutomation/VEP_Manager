@@ -389,3 +389,52 @@ a {
   background: #eef0f5;
   color: #5b6378;
 }
+.status-pending {
+  background: #fff4ec;
+  color: #9a3e00;
+}
+.batch-summary {
+  margin-bottom: 1rem;
+}
+.batch-summary h2 {
+  margin: 0 0 0.4rem;
+  font-size: 0.85rem;
+  color: #5b6378;
+}
+.batch-summary p {
+  margin: 0;
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+@media (max-width: 42rem) {
+  .table-stack thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+  .table-stack,
+  .table-stack tbody,
+  .table-stack tr,
+  .table-stack td {
+    display: block;
+    width: 100%;
+  }
+  .table-stack tr {
+    padding: 0.75rem 0;
+    border-bottom: 1px solid #eef0f5;
+  }
+  .table-stack td {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    border: 0;
+    padding: 0.25rem 0.5rem;
+  }
+  .table-stack td::before {
+    content: attr(data-label);
+    font-weight: 600;
+    color: #5b6378;
+  }
+}

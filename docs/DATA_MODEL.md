@@ -13,7 +13,7 @@ Lista de entidades previstas (manual previo + discovery).
 | `client_authorizations` | Mecanismo autorizado para operar | Pendiente |
 | `client_payment_preferences` | Cubierto por `clients.preferred_payment_method` (D-008); tabla aparte no hace falta en el MVP | Incluido en `clients` |
 | `tax_periods` | Períodos consultados | Pendiente |
-| `vep_batches` | Lotes mensuales o manuales | Pendiente |
+| `vep_batches` | Lotes mensuales o manuales | Pendiente. El panel muestra un lote **simulado** derivado de clientes activos; no hay tabla todavía |
 | `vep_requests` | Solicitudes dentro de un lote | Pendiente |
 | `automation_jobs` | Trabajos del worker | Pendiente |
 | `veps` | Instrumentos generados | Pendiente |

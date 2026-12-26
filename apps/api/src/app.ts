@@ -11,6 +11,7 @@ import {
   DEFAULT_SESSION_TTL_MS,
 } from "./auth/auth-service.js";
 import { createGuards } from "./auth/guards.js";
+import { batchRoutes } from "./batches/batch-routes.js";
 import { clientImportRoutes } from "./clients/client-import-routes.js";
 import { clientRoutes } from "./clients/client-routes.js";
 import { invitationRoutes } from "./organization/invitation-routes.js";
@@ -30,6 +31,8 @@ export type BuildAppOptions = {
   sessionTtlMs?: number;
   idleTimeoutMs?: number;
   loginRateLimit?: { max: number; timeWindow: number };
+  /** Reloj del lote simulado. Por defecto, ahora. */
+  now?: () => Date;
 };
 
 export async function buildApp(options: BuildAppOptions = {}) {
@@ -90,6 +93,7 @@ export async function buildApp(options: BuildAppOptions = {}) {
   });
   await app.register(clientRoutes, { db, guards });
   await app.register(clientImportRoutes, { db, guards });
+  await app.register(batchRoutes, { db, guards, now: options.now });
 
   return app;
 }

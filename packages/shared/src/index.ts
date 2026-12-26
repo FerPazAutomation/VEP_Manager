@@ -130,6 +130,29 @@ export type ClientImportResponse = {
   rejections: ClientImportRejection[];
 };
 
+/** Instrumento a generar según el medio (D-013). */
+export type PaymentInstrument = "QR" | "VEP";
+
+/** Estado de producto del panel (docs/JOB_STATES.md). En el lote simulado todos empiezan en PENDIENTE. */
+export type SimulatedBatchItemStatus = "PENDIENTE";
+
+export type SimulatedBatchItem = {
+  clientId: string;
+  name: string;
+  cuitMasked: string;
+  preferredPaymentMethod: PaymentMethod;
+  instrument: PaymentInstrument;
+  status: SimulatedBatchItemStatus;
+};
+
+/** Vista del mes corriente armada con clientes activos. No persiste ni conecta ARCA. */
+export type SimulatedBatchResponse = {
+  simulated: true;
+  period: { year: number; month: number; label: string };
+  items: SimulatedBatchItem[];
+  summary: { total: number; pending: number };
+};
+
 export type ApiErrorCode =
   | "INVALID_REQUEST"
   | "INVALID_IMPORT_FILE"

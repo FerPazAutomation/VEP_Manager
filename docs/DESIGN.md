@@ -24,6 +24,6 @@ Paleta inspirada en el look de referencia (estudio contable: navy + acento naran
 ## Alcance actual
 
 - Tokens en `apps/web/src/styles/tokens.css`; componentes base (panel, botón, campos, alertas) en `app.css`.
-- Pantallas: `/login`, `/bienvenida`, `/clientes`, `/miembros` (solo admin) y `/invitar`.
-- Navegación: Inicio / Clientes / Miembros (admin) en el encabezado.
+- Pantallas: `/login`, `/bienvenida`, `/clientes`, `/lotes`, `/miembros` (solo admin) y `/invitar`.
+- Navegación: Inicio / Clientes / Lote del mes / Miembros (admin) en el encabezado.
 - Tipografía: por ahora la del sistema (`Segoe UI` / `system-ui`). Falta elegir la fuente definitiva.

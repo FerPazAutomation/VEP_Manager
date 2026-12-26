@@ -24,11 +24,11 @@
 - Organizaciones y usuarios internos.
 - CRUD de clientes con datos ficticios.
 - Preferencias de pago.
-- Dashboard de lotes simulado.
+- Dashboard de lotes simulado: implementado, pendiente de QA. Lista clientes activos del mes; no genera ni envía.
 - Auditoría básica.
 - Importar Excel ficticio sin persistir claves (D-010, D-026, D-027): implementado, pendiente de QA.
 - Email opcional de clientes (D-028): ABM e import, sin envío automático.
-- Siguiente: dashboard de lotes simulado y auditoría básica.
+- Siguiente: auditoría básica.
 
 ## Etapa 3 — Consulta supervisada
 - Diseñar acceso autorizado.

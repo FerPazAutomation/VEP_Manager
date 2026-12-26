@@ -2,11 +2,12 @@ import { useState } from "react";
 import type { AuthMeResponse } from "@vep/shared";
 import { logout } from "../lib/api";
 
-export type AppSection = "inicio" | "clientes" | "miembros";
+export type AppSection = "inicio" | "clientes" | "lotes" | "miembros";
 
 const NAV: { section: AppSection; href: string; label: string; adminOnly?: boolean }[] = [
   { section: "inicio", href: "/bienvenida", label: "Inicio" },
   { section: "clientes", href: "/clientes", label: "Clientes" },
+  { section: "lotes", href: "/lotes", label: "Lote del mes" },
   { section: "miembros", href: "/miembros", label: "Miembros", adminOnly: true },
 ];
 

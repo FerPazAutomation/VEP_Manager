@@ -14,6 +14,7 @@ import type {
   LoginRequest,
   OrganizationInvitationsResponse,
   OrganizationMembersResponse,
+  SimulatedBatchResponse,
   UpdateClientRequest,
 } from "@vep/shared";
 
@@ -97,6 +98,10 @@ export function importClients(file: File) {
   const body = new FormData();
   body.append("file", file);
   return request<ClientImportResponse>("/clients/import", { method: "POST", body });
+}
+
+export function getSimulatedBatch() {
+  return request<SimulatedBatchResponse>("/batches/simulated");
 }
 
 export function listMembers() {

@@ -1,0 +1,10 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { BatchDashboard } from "../components/BatchDashboard";
+---
+
+<BaseLayout title="Lote del mes">
+  <main class="shell">
+    <BatchDashboard client:load />
+  </main>
+</BaseLayout>

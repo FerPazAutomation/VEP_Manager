@@ -29,6 +29,13 @@ test.describe("navegación sin sesión", () => {
     await expect(loginPage.sessionNotice).toBeHidden();
   });
 
+  test("entrar directo a /lotes lleva al login sin aviso", async ({ page, loginPage }) => {
+    await page.goto("/lotes");
+    await loginPage.expectLoaded();
+    await expect(page).toHaveURL(/\/login$/);
+    await expect(loginPage.sessionNotice).toBeHidden();
+  });
+
   test("entrar directo a /clientes/nuevo lleva al login sin aviso", async ({ page, loginPage }) => {
     await page.goto("/clientes/nuevo");
     await loginPage.expectLoaded();
