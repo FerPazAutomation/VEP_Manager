@@ -6,6 +6,11 @@ export class BatchPage {
   readonly emptyMessage: Locator;
   readonly loadingMessage: Locator;
   readonly simulationNotice: Locator;
+  readonly confirmButton: Locator;
+  readonly confirmedNotice: Locator;
+  markSentButton(name: string): Locator {
+    return this.row(name).getByRole("button", { name: "Marcar enviado" });
+  }
 
   constructor(private readonly page: Page) {
     this.heading = page.getByRole("heading", { level: 1, name: "Lote del mes" });
@@ -13,6 +18,8 @@ export class BatchPage {
     this.emptyMessage = page.getByText(/Todavía no hay clientes activos para el lote/);
     this.loadingMessage = page.getByText("Cargando lote…");
     this.simulationNotice = page.getByRole("status").filter({ hasText: "Simulación: no se conecta a ARCA" });
+    this.confirmButton = page.getByRole("button", { name: "Confirmar lote" });
+    this.confirmedNotice = page.getByText(/Lote confirmado por /);
   }
 
   async goto() {

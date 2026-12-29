@@ -10,16 +10,18 @@ Lista de entidades previstas (manual previo + discovery).
 | `sessions` | Sesión del SaaS colgada de una membresía; guarda solo el hash del token, vencimiento absoluto y última actividad | Prisma |
 | `clients` | Contribuyentes del estudio (`organization_id`, nombre, CUIT, celular, email, medio de pago preferido, `is_active`) | Prisma |
 | `invitations` | Invitación a un estudio: email, rol, hash del token, vencimiento, aceptación o revocación | Prisma |
-| `client_authorizations` | Mecanismo autorizado para operar | Pendiente |
+| `client_authorizations` | Mecanismo autorizado para operar | Pendiente. Candidata: sesión asistida sin guardar clave (D-029). D-006 sigue bloqueante |
 | `client_payment_preferences` | Cubierto por `clients.preferred_payment_method` (D-008); tabla aparte no hace falta en el MVP | Incluido en `clients` |
 | `tax_periods` | Períodos consultados | Pendiente |
-| `vep_batches` | Lotes mensuales o manuales | Pendiente. El panel muestra un lote **simulado** derivado de clientes activos; no hay tabla todavía |
+| `vep_batches` | Lotes mensuales o manuales | Pendiente. El panel muestra un lote **simulado** derivado de clientes activos |
+| `batch_confirmations` | OK humano del lote simulado del mes (`organization_id`, año, mes, quién y cuándo) | Prisma. No dispara generación |
+| `batch_item_followups` | Marca manual de envío por cliente y mes | Prisma. No envía WhatsApp ni email |
 | `vep_requests` | Solicitudes dentro de un lote | Pendiente |
 | `automation_jobs` | Trabajos del worker | Pendiente |
 | `veps` | Instrumentos generados | Pendiente |
 | `vep_obligations` | Obligaciones del instrumento | Pendiente |
 | `automation_events` | Eventos técnicos/funcionales | Pendiente |
-| `audit_logs` | Acciones relevantes del panel (login, clientes, invitaciones) | Prisma. Sin secretos ni CUIT completo |
+| `audit_logs` | Acciones relevantes del panel (login, clientes, invitaciones, lote) | Prisma. Sin secretos ni CUIT completo |
 | `notifications` | Avisos | Pendiente |
 | `subscriptions` | Planes comerciales | Futuro |
 

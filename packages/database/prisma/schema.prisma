@@ -17,6 +17,8 @@ model Organization {
   clients      Client[]
   invitations  Invitation[]
   auditLogs    AuditLog[]
+  batchConfirmations BatchConfirmation[]
+  batchItemFollowups BatchItemFollowup[]
 
   @@map("organizations")
 }
@@ -43,6 +45,8 @@ model User {
   memberships       Membership[]
   invitationsSent   Invitation[] @relation("InvitationInvitedBy")
   auditLogs         AuditLog[]
+  batchConfirmations BatchConfirmation[]
+  batchItemFollowups BatchItemFollowup[]
 
   @@map("users")
 }
@@ -107,6 +111,7 @@ model Client {
   createdAt              DateTime      @default(now()) @map("created_at")
   updatedAt              DateTime      @updatedAt @map("updated_at")
   organization           Organization  @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  batchItemFollowups     BatchItemFollowup[]
 
   @@unique([organizationId, cuit])
   @@index([organizationId, isActive])
@@ -148,4 +153,37 @@ model AuditLog {
 
   @@index([organizationId, createdAt])
   @@map("audit_logs")
+}
+
+/// OK humano del lote simulado del mes. No dispara generación ni ARCA.
+model BatchConfirmation {
+  id                 String       @id @default(cuid())
+  organizationId     String       @map("organization_id")
+  year               Int
+  month              Int
+  confirmedByUserId  String       @map("confirmed_by_user_id")
+  confirmedAt        DateTime     @default(now()) @map("confirmed_at")
+  organization       Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  confirmedBy        User         @relation(fields: [confirmedByUserId], references: [id], onDelete: Restrict)
+
+  @@unique([organizationId, year, month])
+  @@map("batch_confirmations")
+}
+
+/// Marca manual de envío del instrumento. No envía WhatsApp ni email.
+model BatchItemFollowup {
+  id             String       @id @default(cuid())
+  organizationId String       @map("organization_id")
+  clientId       String       @map("client_id")
+  year           Int
+  month          Int
+  sentAt         DateTime     @default(now()) @map("sent_at")
+  sentByUserId   String       @map("sent_by_user_id")
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  client         Client       @relation(fields: [clientId], references: [id], onDelete: Restrict)
+  sentBy         User         @relation(fields: [sentByUserId], references: [id], onDelete: Restrict)
+
+  @@unique([organizationId, clientId, year, month])
+  @@index([organizationId, year, month])
+  @@map("batch_item_followups")
 }

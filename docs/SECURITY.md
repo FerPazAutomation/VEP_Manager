@@ -4,6 +4,7 @@
 - La delegación formal de servicios ARCA se investigó como camino posible. El 2026-12-21 la contadora la rechazó para su estudio: no quiere clientes vinculados a su CUIT (D-025). Eso no habilita guardar claves.
 - Afippi, según la prueba de la contadora el 2026-12-22, pide y guarda la clave fiscal del cliente para sincronizar en solo lectura (D-021). Ese modelo no se adopta en VEP Manager.
 - Cualquier acceso futuro (incluida una sesión asistida) requiere validar autorización y términos antes de automatizar. D-006 sigue bloqueante.
+- Sesión asistida (D-029, candidata): la persona escribe la clave en ARCA. VEP Manager no pide la clave en su propio formulario, no la reenvía al worker y no la persiste. Un aviso de autorización o de consulta legal en el chat no alcanza para guardar claves ni para automatizar el login.
 - No eludir CAPTCHA, MFA ni desafíos de autenticación.
 - Pausar para intervención humana cuando se requiera.
 - No usar credenciales reales en CI ni en ambientes de desarrollo.
@@ -34,6 +35,8 @@ Pendiente antes de producción: configurar `trustProxy` según la infraestructur
 - Toda consulta de clientes filtra por `organizationId` de la sesión. Un id de otro estudio responde **404**, no 403.
 - El listado y el lote simulado envían el CUIT enmascarado. El CUIT completo solo viaja en el detalle, para editar.
 - El lote simulado no persiste solicitudes ni habla con ARCA. Tampoco pide claves fiscales.
+- Confirmar el lote guarda estudio, período, quién y cuándo. Un estudio no confirma ni lee el OK de otro.
+- Marcar enviado guarda el seguimiento del estudio. El lote informa el canal (celular, email, ambos o ninguno) sin devolver el celular ni el email. Un estudio no marca clientes de otro.
 - La auditoría guarda acción, resumen y actor. No guarda contraseñas, tokens de sesión o invitación, ni CUIT completo. Un estudio no lee la auditoría de otro.
 - No se acepta `organizationId` en body ni query.
 - Datos de clientes: ficticios en tests y seed. No se loguea el CUIT completo. El email de contacto es dato personal: no se usa en logs de más.

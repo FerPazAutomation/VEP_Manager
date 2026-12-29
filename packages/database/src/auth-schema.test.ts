@@ -17,6 +17,8 @@ function expectPrismaCode(error: unknown, code: string) {
 
 beforeEach(async () => {
   await db.auditLog.deleteMany();
+  await db.batchConfirmation.deleteMany();
+  await db.batchItemFollowup.deleteMany();
   await db.client.deleteMany();
   await db.invitation.deleteMany();
   await db.session.deleteMany();

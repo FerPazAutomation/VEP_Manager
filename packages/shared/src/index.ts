@@ -133,8 +133,14 @@ export type ClientImportResponse = {
 /** Instrumento a generar según el medio (D-013). */
 export type PaymentInstrument = "QR" | "VEP";
 
-/** Estado de producto del panel (docs/JOB_STATES.md). En el lote simulado todos empiezan en PENDIENTE. */
-export type SimulatedBatchItemStatus = "PENDIENTE";
+/**
+ * Estado de producto del panel (docs/JOB_STATES.md).
+ * Mientras no hay generación, PENDIENTE pasa a ENVIADO cuando la contadora lo marca a mano.
+ */
+export type SimulatedBatchItemStatus = "PENDIENTE" | "ENVIADO";
+
+/** Canal previsto, sin exponer celular ni email. */
+export type ContactChannel = "PHONE" | "EMAIL" | "BOTH" | "NONE";
 
 export type SimulatedBatchItem = {
   clientId: string;
@@ -142,15 +148,23 @@ export type SimulatedBatchItem = {
   cuitMasked: string;
   preferredPaymentMethod: PaymentMethod;
   instrument: PaymentInstrument;
+  contactChannel: ContactChannel;
   status: SimulatedBatchItemStatus;
 };
 
-/** Vista del mes corriente armada con clientes activos. No persiste ni conecta ARCA. */
+/** OK humano del lote del mes. No implica generación. */
+export type SimulatedBatchConfirmation = {
+  confirmedAt: string;
+  confirmedByName: string;
+};
+
+/** Vista del mes corriente armada con clientes activos. No conecta ARCA. */
 export type SimulatedBatchResponse = {
   simulated: true;
   period: { year: number; month: number; label: string };
   items: SimulatedBatchItem[];
-  summary: { total: number; pending: number };
+  summary: { total: number; pending: number; sent: number };
+  confirmation: SimulatedBatchConfirmation | null;
 };
 
 export type AuditEvent = {

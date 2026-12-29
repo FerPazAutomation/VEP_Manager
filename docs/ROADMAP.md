@@ -11,6 +11,8 @@
 
 **Estado 2026-12-22:** el flujo de generación y el contenido del WhatsApp están descriptos. La contadora probó Afippi: consulta datos de ARCA con CUIT + clave guardada, y **no genera VEP** (D-021). Rechazó delegar servicios a su CUIT (D-025). D-006 sigue abierto: falta un acceso autorizado que no guarde claves. El calendario de feriados del vencimiento (D-024) y el canal automático de WhatsApp siguen pendientes.
 
+**Estado 2026-12-28:** Fernando eligió diseñar sesión asistida (D-029): la persona inicia sesión en ARCA y el sistema no guarda la clave. D-006 sigue bloqueante. No hay automatización ARCA ni envío automático. Detalle en `docs/ASSISTED_SESSION.md`.
+
 **Salida:** flujo validado por la contadora, reglas pendientes identificadas y casos de prueba.
 
 ## Etapa 1 — Fundaciones
@@ -25,16 +27,17 @@
 - CRUD de clientes con datos ficticios.
 - Preferencias de pago.
 - Dashboard de lotes simulado: implementado, pendiente de QA. Lista clientes activos del mes; no genera ni envía.
-- Auditoría básica: implementada, pendiente de QA. Login, clientes e invitaciones; sin secretos ni CUIT completo.
+- Auditoría básica: implementada, pendiente de QA. Login, clientes, invitaciones y lote; sin secretos ni CUIT completo.
 - Importar Excel ficticio sin persistir claves (D-010, D-026, D-027): implementado, pendiente de QA.
 - Email opcional de clientes (D-028): ABM e import, sin envío automático.
-- Siguiente: confirmar lote y registrar envío a mano (D-005, D-009), sin ARCA.
+- Confirmar lote simulado (D-005): implementado, pendiente de QA. Registra el OK; no genera ni envía.
+- Marcar envío a mano (D-009): implementado, pendiente de QA. No manda WhatsApp ni email.
 
 ## Etapa 3 — Consulta supervisada
-- Diseñar acceso autorizado.
-- Navegación Playwright aislada.
+- Diseñar acceso autorizado: candidata D-029 documentada; D-006 sigue bloqueante.
+- Navegación Playwright aislada: no implementar mientras D-006 siga bloqueante.
 - Lectura/validación de información CCMA.
-- Manejo de pausas y autenticación asistida.
+- Manejo de pausas y autenticación asistida (la persona inicia sesión en ARCA; el sistema no custodia la clave).
 
 ## Etapa 4 — Generación individual
 - Probar QR individual.

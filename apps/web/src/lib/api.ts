@@ -52,7 +52,9 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<ApiResu
     error: body?.error ?? "UNEXPECTED",
     ...(body?.fieldErrors ? { fieldErrors: body.fieldErrors } : {}),
     ...(body?.sessionEnded ? { sessionEnded: true } : {}),
-    ...(body?.error === "INVALID_IMPORT_FILE" && body.message ? { message: body.message } : {}),
+    ...((body?.error === "INVALID_IMPORT_FILE" || body?.error === "INVALID_REQUEST") && body.message
+      ? { message: body.message }
+      : {}),
   };
 }
 
@@ -103,6 +105,16 @@ export function importClients(file: File) {
 
 export function getSimulatedBatch() {
   return request<SimulatedBatchResponse>("/batches/simulated");
+}
+
+export function confirmSimulatedBatch() {
+  return request<SimulatedBatchResponse>("/batches/simulated/confirm", { method: "POST" });
+}
+
+export function markBatchItemSent(clientId: string) {
+  return request<SimulatedBatchResponse>(`/batches/simulated/items/${encodeURIComponent(clientId)}/sent`, {
+    method: "POST",
+  });
 }
 
 export function listAuditEvents() {

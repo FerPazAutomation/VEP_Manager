@@ -3,6 +3,8 @@ import {
   apiErrorMessage,
   createClient,
   getClient,
+  confirmSimulatedBatch,
+  markBatchItemSent,
   getSimulatedBatch,
   listAuditEvents,
   importClients,
@@ -94,6 +96,20 @@ describe("cliente de API", () => {
     const fetchMock = stubFetch(async () => json(200, { simulated: true, items: [] }));
     await getSimulatedBatch();
     expect(fetchMock.mock.calls[0][0]).toBe("/api/batches/simulated");
+  });
+
+  it("confirmSimulatedBatch envía POST al lote de la sesión", async () => {
+    const fetchMock = stubFetch(async () => json(200, { simulated: true, items: [], confirmation: null }));
+    await confirmSimulatedBatch();
+    expect(fetchMock.mock.calls[0][0]).toBe("/api/batches/simulated/confirm");
+    expect(fetchMock.mock.calls[0][1]).toMatchObject({ method: "POST" });
+  });
+
+  it("markBatchItemSent usa POST y escapa el id", async () => {
+    const fetchMock = stubFetch(async () => json(200, { simulated: true, items: [] }));
+    await markBatchItemSent("a/b");
+    expect(fetchMock.mock.calls[0][0]).toBe("/api/batches/simulated/items/a%2Fb/sent");
+    expect(fetchMock.mock.calls[0][1]).toMatchObject({ method: "POST" });
   });
 
   it("listAuditEvents pide la actividad del estudio de la sesión", async () => {

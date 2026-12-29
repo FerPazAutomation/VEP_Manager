@@ -6,6 +6,7 @@
 - Automatización determinística; IA como asistente de desarrollo/diagnóstico.
 - Datos de cada estudio aislados por `organization_id`.
 - Ningún secreto fiscal en base de datos, logs o Git.
+- Si más adelante hay acceso a ARCA, la candidata es sesión asistida (D-029): el login lo hace una persona en el portal; el worker no recibe claves.
 
 ## Componentes
 
@@ -13,7 +14,7 @@
 |---|---|---|
 | `apps/web` | Panel Astro/React | Sin credenciales ni automatización directa |
 | `apps/api` | Auth interna, permisos y clientes | Sin sesiones largas de navegador |
-| `workers/arca` | Playwright aislado (futuro) | Un contexto por contribuyente |
+| `workers/arca` | Playwright aislado (futuro) | Un contexto por contribuyente. Login humano en ARCA; sin claves en el worker |
 | `packages/database` | Prisma, migraciones, acceso a DB | Todo con tenant |
 | `packages/business-rules` | Validación de CUIT, celular, email, medios de pago, período del mes, datos de cliente y filas del Excel | Sin I/O; la usan API y web |
 | `packages/shared` | Tipos y contratos | Evitar lógica duplicada |
@@ -44,8 +45,8 @@ Pendiente cuando haga falta: BullMQ/Redis, worker Playwright.
 | `/login` | Formulario de ingreso; si ya hay sesión va a `/bienvenida` |
 | `/bienvenida` | Consulta `/api/auth/me`; sin sesión redirige a `/login`. Si había una sesión que ya no sirve, a `/login?motivo=sesion` |
 | `/clientes` | Listado con filtro Activos / Inactivos / Todos, e importación de Excel `.xlsx` |
-| `/lotes` | Lote simulado del mes: clientes activos, medio de pago, instrumento y estado Pendiente |
-| `/auditoria` | Últimas acciones del estudio: login, clientes e invitaciones |
+| `/lotes` | Lote simulado del mes: confirmación del OK y marca manual de envío. No genera ni manda mensajes |
+| `/auditoria` | Últimas acciones del estudio: login, clientes, invitaciones y lote |
 | `/clientes/nuevo` | Alta de cliente |
 | `/clientes/editar?id=` | Edición, desactivar y reactivar |
 | `/miembros` | Solo `ORG_ADMIN`: equipo, invitaciones y alta por enlace |
@@ -72,6 +73,8 @@ Las páginas no contienen datos: todo dato sale de la API, que es la que aplica 
 | POST | `/clients` | Sesión válida |
 | POST | `/clients/import` | Sesión válida; `.xlsx` del estudio de la sesión. Ignora `CLAVE` |
 | GET | `/batches/simulated` | Sesión válida; lote simulado del mes con clientes activos del estudio |
+| POST | `/batches/simulated/confirm` | Sesión válida; registra el OK del lote del mes. No genera ni conecta ARCA |
+| POST | `/batches/simulated/items/:clientId/sent` | Sesión válida; marca envío a mano. 404 si el cliente no es del estudio |
 | GET | `/audit` | Sesión válida; últimas acciones del estudio. Sin secretos ni CUIT completo |
 | PATCH | `/clients/:id` | Sesión válida; 404 si es de otro estudio |
 

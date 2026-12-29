@@ -393,6 +393,10 @@ a {
   background: #fff4ec;
   color: #9a3e00;
 }
+.status-sent {
+  background: #e6f4ea;
+  color: #1e6b34;
+}
 .batch-summary {
   margin-bottom: 1rem;
 }
@@ -405,6 +409,12 @@ a {
   margin: 0;
   font-size: 1.2rem;
   font-weight: 700;
+}
+.batch-confirm {
+  margin-bottom: 1rem;
+}
+.batch-confirm .button {
+  margin-top: 0.75rem;
 }
 @media (max-width: 42rem) {
   .table-stack thead {

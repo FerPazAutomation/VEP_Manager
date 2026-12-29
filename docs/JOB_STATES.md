@@ -29,7 +29,7 @@ Además de los estados del job técnico, el panel MVP usa:
 |---|---|---|
 | `PENDIENTE` | Sistema | Aún no se generó el mes |
 | `GENERADO` | Sistema | Hay N° VEP / QR |
-| `ENVIADO` | Contadora (MVP) | Ya se mandó por WhatsApp |
+| `ENVIADO` | Contadora (MVP) | Ya se mandó por WhatsApp o email. Mientras no hay generación, se puede marcar a mano después de confirmar el lote |
 | `PAGADO_PENDIENTE_IMPACTO` | Contadora | El cliente dijo que pagó; ARCA puede no haber impactado |
 
 Para la contadora, hoy el cierre operativo es `GENERADO` + `ENVIADO` (D-011, D-022). `PAGADO_PENDIENTE_IMPACTO` puede implementarse después.
