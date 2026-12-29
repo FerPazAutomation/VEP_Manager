@@ -69,4 +69,5 @@ Si `gh` no se reconoce en una terminal nueva, cerrar y reabrir la terminal. Qued
 
 - El roadmap de producto (`docs/ROADMAP.md`) y las decisiones (`docs/DECISIONS.md`) siguen siendo la fuente de alcance.
 - No se automatiza ARCA mientras D-006 siga bloqueante.
+- No se guardan claves fiscales. La candidata de acceso es sesión asistida (D-029): login humano en ARCA.
 - No se pegan secretos del seed ni de `.env`.

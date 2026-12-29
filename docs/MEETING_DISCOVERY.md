@@ -183,3 +183,9 @@ Esto cierra D-021 con uso propio, no solo de un compañero. No cambia D-006 ni D
 Fuente: pedido de Fernando. Algunos clientes reciben el VEP o QR por email, no solo por WhatsApp. El panel guarda un email opcional (D-028). El envío automático por correo queda para después de generar el instrumento.
 
 El mismo día se revisó un video de Afippi: alta de a uno con CUIT + clave fiscal, e importación masiva con plantilla `nombre`, `apellido`, `cuit`, `clave`, `email`, `telefono`. Afippi declara cifrado AES-256 y uso de solo lectura. Eso **no** cambia D-006 ni D-010 en este incremento: VEP Manager sigue sin guardar claves fiscales. Generar VEP/QR es una acción de escritura en ARCA, distinta de la consulta que hace Afippi.
+
+## Seguimiento de acceso (2026-12-28)
+
+Fuente: pedido de Fernando. Indicó que hay claves de clientes, autorización de clientes y de la contadora, y visto bueno legal, y pidió automatizar el ingreso a ARCA con esos datos, generar VEP/QR y enviar por WhatsApp o email.
+
+Eso no desbloquea D-006 ni cambia D-010: el producto sigue sin pedir ni guardar claves fiscales. Fernando eligió diseñar **sesión asistida** (D-029): la persona escribe la clave en ARCA; VEP Manager no la custodia. No se implementa automatización ni envío automático en este incremento. La evidencia legal y los términos del portal quedan pendientes de registrar fuera del repo. Detalle en `docs/ASSISTED_SESSION.md`.
