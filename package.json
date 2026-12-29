@@ -20,6 +20,7 @@
     "db:migrate:dev": "pnpm --filter @vep/database migrate:dev",
     "db:seed:demo": "pnpm --filter @vep/api seed:demo",
     "start:local": "powershell -ExecutionPolicy Bypass -File ./scripts/Start-VEPManager.ps1",
+    "start-project": "powershell -ExecutionPolicy Bypass -File ./scripts/Start-Project.ps1",
     "stop:local": "powershell -ExecutionPolicy Bypass -File ./scripts/Stop-VEPManager.ps1",
     "update:local": "powershell -ExecutionPolicy Bypass -File ./scripts/Update-VEPManager.ps1"
   }
